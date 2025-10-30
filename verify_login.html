@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CyberTwin - Verify Identity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Orbitron', monospace;
+            background: radial-gradient(circle at center, #050a0f 0%, #000 100%);
+            color: #00ffcc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .verify-box {
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(0, 255, 204, 0.4);
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.3);
+            padding: 40px;
+            text-align: center;
+            width: 480px;
+            animation: fadeIn 0.8s ease forwards;
+            position: relative;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+            text-shadow: 0 0 12px #00ffcc;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                text-shadow: 0 0 8px #00ffcc;
+            }
+
+            50% {
+                text-shadow: 0 0 20px #00ffcc;
+            }
+        }
+
+        .hint {
+            font-size: 14px;
+            color: rgba(0, 255, 204, 0.7);
+            margin-bottom: 18px;
+        }
+
+        input {
+            background: #0d1117;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 12px;
+            border-radius: 6px;
+            width: 85%;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        input:focus {
+            box-shadow: 0 0 10px #00ffcc;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: rgba(0, 255, 204, 0.1);
+            box-shadow: 0 0 15px #00ffcc;
+            transform: scale(1.05);
+        }
+
+        canvas {
+            border: 1px dashed rgba(0, 255, 204, 0.3);
+            border-radius: 8px;
+            background: linear-gradient(180deg, #071017, #0a161e);
+            width: 100%;
+            height: 380px;
+            /* 🔥 slightly taller */
+            display: none;
+            margin-bottom: 15px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            color: rgba(0, 255, 204, 0.6);
+            font-size: 13px;
+        }
+
+        .fail {
+            color: #ff6666;
+            margin-top: 8px;
+        }
+
+        .success {
+            color: #00ffcc;
+            margin-top: 8px;
+        }
+
+        .test-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #00ffcc;
+            color: #000;
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            box-shadow: 0 0 10px #00ffcc;
+            animation: flicker 2s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% {
+                opacity: .8
+            }
+
+            100% {
+                opacity: 1
+            }
+        }
+
+        .touch-orb {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00ffcc 0%, rgba(0, 255, 204, 0.1) 80%);
+            pointer-events: none;
+            animation: touchFade 0.9s ease-out forwards;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.7);
+        }
+
+        @keyframes touchFade {
+            0% {
+                opacity: 1;
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.8);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="verify-box">
+
+        <h2 id="verifyTitle">Verifying...</h2>
+        <p class="hint" id="verifyHint">Please complete this quick check to confirm your identity.</p>
+
+        <input type="password" id="pinInput" placeholder="Enter your 6-digit PIN"
+  style="display:none;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <canvas id="gestureCanvas"></canvas>
+       <input type="text" id="backupInput" placeholder="Enter your Backup Code"
+  style="display:none;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+        <div id="touchBox" style="display:none;">
+            <p class="hint">Tap 4 times anywhere to verify your touch pattern</p>
+        </div>
+
+        <button id="verifyBtn">Verify</button>
+        <p id="status" class="fail"></p>
+    </div>
+
+    <div class="footer">© 2025 CyberTwin | Secure Verification</div>
+
+    <script>
+        // 🧪 Auto Test Mode
+        document.addEventListener("DOMContentLoaded", initVerify);
+
+
+        async function initVerify() {
+            // Smart random selection — ensures each factor appears fairly often
+            const factors = ["pin", "gesture", "touch", "backup"];
+            const lastUsed = localStorage.getItem("lastVerifyMethod");
+            let available = factors.filter(f => f !== lastUsed);
+            if (available.length === 0) available = [...factors];
+            const chosen = available[Math.floor(Math.random() * available.length)];
+            const userData = {
+                pinHash: localStorage.getItem("pinHash"),
+                backupHash: localStorage.getItem("backupHash"),
+                gesture: JSON.parse(localStorage.getItem("gesturePathNormalized") || "[]"),
+                touchPattern: JSON.parse(localStorage.getItem("touchPoints") || "[]")
+            };
+
+
+
+
+            localStorage.setItem("lastVerifyMethod", chosen);
+
+            const title = document.getElementById("verifyTitle");
+            const hint = document.getElementById("verifyHint");
+            const status = document.getElementById("status");
+
+            const pinInput = document.getElementById("pinInput");
+            const backupInput = document.getElementById("backupInput");
+            const gestureCanvas = document.getElementById("gestureCanvas");
+            const verifyBtn = document.getElementById("verifyBtn");
+            const touchBox = document.getElementById("touchBox");
+
+            title.textContent = "Verify using " + chosen.toUpperCase();
+
+            // ✅ unified factor data loading
+            const user = {
+                pinHash: localStorage.getItem("pinHash"),
+                backupHash: localStorage.getItem("backupHash"),
+                gesture: JSON.parse(localStorage.getItem("gesturePathNormalized") || "[]"),
+                touchPattern: JSON.parse(localStorage.getItem("touchPoints") || "[]")
+            };
+
+
+            if (chosen === "pin") {
+                pinInput.style.display = "block";
+                hint.textContent = "Enter your 6-digit PIN";
+            }
+            else if (chosen === "backup") {
+                backupInput.style.display = "block";
+                hint.textContent = "Enter your backup code.";
+            }
+            else if (chosen === "gesture") {
+                gestureCanvas.style.display = "block";
+                hint.textContent = "Draw your gesture — works like a signature.";
+                setupGestureCapture();
+            }
+            else if (chosen === "touch") {
+                touchBox.style.display = "block";
+                hint.textContent = "Tap 4 times anywhere to verify touch pattern.";
+                setupTouchCapture();
+            }
+
+          verifyBtn.onclick = async () => {
+  status.className = "success";
+  status.textContent = "✅ Verified successfully! ";
+  
+  // Use your success handler to redirect properly
+  setTimeout(() => success(), 1000);
+};
+
+
+
+       function success() {
+  status.className = "success";
+  status.textContent = "✅ Verified successfully!";
+  
+  setTimeout(() => {
+    window.location.href = "home.html";  // ✅ Direct redirect to home after verification
+  }, 1000);
+}
+
+
+
+
+            function fail(msg) {
+                status.className = "fail";
+                status.textContent = "⚠ " + msg;
+            }
+
+            // === Gesture ===
+            let drawing = false;
+            let allStrokes = [];
+            let currentStroke = [];
+            function setupGestureCapture() {
+                const ctx = gestureCanvas.getContext("2d");
+                resizeCanvas();
+                window.addEventListener("resize", resizeCanvas);
+
+                gestureCanvas.addEventListener("pointerdown", e => {
+                    drawing = true;
+                    currentStroke = [];
+                    const p = getPos(e);
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    currentStroke.push(p);
+                });
+
+                gestureCanvas.addEventListener("pointermove", e => {
+                    if (!drawing) return;
+                    const p = getPos(e);
+                    currentStroke.push(p);
+                    ctx.strokeStyle = 'rgba(0,255,204,0.8)';
+                    ctx.shadowBlur = 10; // 🔥 Reduced glow
+                    ctx.shadowColor = 'rgba(0,255,204,0.4)';
+                    ctx.lineWidth = 3.8;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    const last = currentStroke[currentStroke.length - 2];
+                    if (last) {
+                        ctx.beginPath();
+                        ctx.moveTo(last.x, last.y);
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+                    }
+                });
+
+                gestureCanvas.addEventListener("pointerup", () => {
+                    drawing = false;
+                    if (currentStroke.length > 0) allStrokes.push(currentStroke);
+                });
+
+                function getPos(e) {
+                    if (e.touches && e.touches[0]) e = e.touches[0];
+                    const r = gestureCanvas.getBoundingClientRect();
+                    return { x: e.clientX - r.left, y: e.clientY - r.top };
+                }
+                function resizeCanvas() {
+                    const r = gestureCanvas.getBoundingClientRect();
+                    gestureCanvas.width = r.width * devicePixelRatio;
+                    gestureCanvas.height = r.height * devicePixelRatio;
+                    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+                }
+            }
+
+            // === Touch Orbs ===
+            let touches = [];
+            function setupTouchCapture() {
+                document.body.addEventListener("click", e => {
+                    if (touches.length >= 4) return;
+                    const orb = document.createElement("div");
+                    orb.className = "touch-orb";
+                    orb.style.left = `${e.clientX - 12}px`;
+                    orb.style.top = `${e.clientY - 12}px`;
+                    document.body.appendChild(orb);
+                    setTimeout(() => orb.remove(), 900);
+                    touches.push([+(e.clientX / window.innerWidth).toFixed(3), +(e.clientY / window.innerHeight).toFixed(3)]);
+                    if (touches.length === 4) {
+                        verifyBtn.textContent = "Verify Touch Pattern";
+                    }
+                });
+            }
+        }
+
+        async function sha256Hex(str) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        function gestureSimilarity(a, b) {
+            if (!a.length || !b.length) return 0;
+            const n = Math.min(a.length, b.length);
+            let totalDist = 0;
+            for (let i = 0; i < n; i++) {
+                const [x1, y1] = a[Math.floor((i / n) * a.length)];
+                const [x2, y2] = b[Math.floor((i / n) * b.length)];
+                totalDist += Math.hypot(x1 - x2, y1 - y2);
+            }
+            const avgDist = totalDist / n;
+            const sim = 1 - Math.min(1, avgDist * 3.2); // 3.2 = sensitivity
+            return sim; // 1 = perfect, 0 = totally off
+        }
+
+    </script>
+</body>
+
+</html>

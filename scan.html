@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Scanning...</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Orbitron', monospace;
+      background-color: #0d1117;
+      color: #00ff99;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Scanner Circle */
+    .scanner-wrapper {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin-bottom: 30px;
+    }
+
+    .scanner-circle {
+      width: 100%;
+      height: 100%;
+      border: 3px solid #00ff99;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 25px #00ff99;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #networkCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Progress Outline */
+    .progress-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring circle {
+      fill: none;
+      stroke: #1affff;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 942;
+      /* 2πr (r=150) */
+      stroke-dashoffset: 942;
+      filter: drop-shadow(0 0 8px #1abcff);
+      animation: progressAnim 5s linear forwards;
+    }
+
+    @keyframes progressAnim {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 20px;
+    }
+
+    /* Step Loader */
+    .steps {
+      font-size: 18px;
+      text-align: left;
+      margin-top: 20px;
+    }
+
+    .step {
+      opacity: 0.3;
+      margin: 5px 0;
+      transition: opacity 0.5s;
+    }
+
+    .step.active {
+      opacity: 1;
+      text-shadow: 0 0 8px #00ff99;
+    }
+
+    .step.done {
+      opacity: 1;
+      color: #2ecc71;
+      text-shadow: 0 0 8px #2ecc71;
+    }
+
+    .steps .step i {
+      color: #00ff99;
+      /* neon green */
+      margin-right: 10px;
+      text-shadow: 0 0 8px #00ff99;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scanner-wrapper">
+    <!-- Progress Outline -->
+    <svg class="progress-ring" width="300" height="300">
+      <circle r="150" cx="150" cy="150"></circle>
+    </svg>
+
+    <!-- Neural Network Scanner -->
+    <div class="scanner-circle">
+      <canvas id="networkCanvas"></canvas>
+    </div>
+  </div>
+
+  <h1>Scanning Digital Twin...</h1>
+
+  <div class="steps">
+    <div id="step1" class="step"><i class="fas fa-search"></i> Searching leaks...</div>
+    <div id="step2" class="step"><i class="fas fa-database"></i> Checking breaches...</div>
+    <div id="step3" class="step"><i class="fas fa-download"></i> Fetching data...</div>
+    <div id="step4" class="step"><i class="fas fa-user-shield"></i> Building profile...</div>
+  </div>
+
+
+  <script>
+    // --- Neural Network Animation ---
+    const canvas = document.getElementById('networkCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 300;
+    canvas.height = 300;
+
+    let nodes = [];
+    const nodeCount = 30;
+    class Node {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = (Math.random() - 0.5) * 0.5;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+      }
+      draw() {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    for (let i = 0; i < nodeCount; i++) nodes.push(new Node());
+
+    function drawNetwork() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      nodes.forEach(node => node.draw());
+
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          let dx = nodes[i].x - nodes[j].x;
+          let dy = nodes[i].y - nodes[j].y;
+          let dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 80) {
+            ctx.strokeStyle = "rgba(0,255,153," + (1 - dist / 80) + ")";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      nodes.forEach(node => node.update());
+      requestAnimationFrame(drawNetwork);
+    }
+    drawNetwork();
+
+    // --- Step Loader ---
+    setTimeout(() => {
+      document.getElementById('step1').classList.add("active");
+    }, 1000);
+
+    setTimeout(() => {
+      document.getElementById('step1').classList.replace("active", "done");
+      document.getElementById('step2').classList.add("active");
+    }, 2500);
+
+    setTimeout(() => {
+      document.getElementById('step2').classList.replace("active", "done");
+      document.getElementById('step3').classList.add("active");
+    }, 4000);
+
+    setTimeout(() => {
+      document.getElementById('step3').classList.replace("active", "done");
+      document.getElementById('step4').classList.add("active");
+    }, 5500);
+
+    setTimeout(() => {
+      document.getElementById('step4').classList.replace("active", "done");
+      const target = new URLSearchParams(window.location.search).get("target");
+      if (target) {
+        window.location.href = "profile.html?target=" + encodeURIComponent(target);
+      } else {
+        window.location.href = "profile.html";
+      }
+
+    }, 7000);
+
+  </script>
+</body>
+
+</html>

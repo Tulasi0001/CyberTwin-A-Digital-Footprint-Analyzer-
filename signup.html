@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CyberTwin - Signup</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+    body {
+      font-family:'Orbitron',monospace;
+      background-color:#0d1117;
+      color:#00ff99;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      margin:0;
+      opacity:0;
+      transition:opacity .6s ease-in-out;
+    }
+    body.fade-in { opacity:1; }
+
+    .signup-container {
+      background-color:rgba(0,0,0,0.9);
+      padding:40px;
+      border-radius:12px;
+      box-shadow:0 0 25px #00ff99;
+      text-align:center;
+      width:400px;
+      transition:all .5s ease;
+      animation: neonPulse 4s infinite ease-in-out;
+    }
+
+    @keyframes neonPulse {
+      0%,100% { box-shadow:0 0 20px #00ff99; }
+      50% { box-shadow:0 0 40px #00ff99; }
+    }
+
+    input, button {
+      width:90%;
+      padding:12px;
+      margin:10px 0;
+      border-radius:6px;
+      border:1px solid #00ff99;
+      background-color:#111827;
+      color:#00ff99;
+      font-size:16px;
+      outline:none;
+      transition:0.3s;
+    }
+
+    input:focus { box-shadow:0 0 10px #00ff99; }
+
+    .password-wrapper, .otp-wrapper { position:relative; }
+    .toggle-password {
+      position:absolute;
+      right:30px;
+      top:50%;
+      transform:translateY(-50%);
+      cursor:pointer;
+      color:#00ff99;
+    }
+
+    .strength-text { margin-top:4px; font-size:14px; }
+    .weak { color:#ff4d4d; } 
+    .medium { color:#ffaa00; } 
+    .strong { color:#00ff99; }
+
+    .auth-btn, .send-otp-btn {
+      background:transparent;
+      border:1px solid #00ff99;
+      color:#00ff99;
+      border-radius:6px;
+      padding:10px 20px;
+      cursor:pointer;
+      transition:.3s;
+    }
+
+    .auth-btn:hover, .send-otp-btn:hover {
+      box-shadow:0 0 10px #00ff99;
+      background-color:rgba(0,255,153,0.1);
+      transform:scale(1.05);
+    }
+
+    a { color:#00ff99; text-decoration:none; }
+
+    .footer {
+      background:rgba(0,0,0,0.85);
+      color:#00ff99;
+      text-align:center;
+      padding:20px;
+      box-shadow:0 0 10px #00ff99;
+      width:100%;
+      margin-top:40px;
+    }
+
+    #factors-card {
+      display:none;
+      animation:fadeIn .6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from {opacity:0; transform:scale(0.9);}
+      to {opacity:1; transform:scale(1);}
+    }
+
+    .neon-btn {
+      background:transparent;
+      border:1px solid #00ff99;
+      color:#00ff99;
+      padding:10px;
+      border-radius:6px;
+      margin-top:15px;
+      cursor:pointer;
+      width:80%;
+      transition:.3s;
+    }
+
+    .neon-btn:hover {
+      background-color:#00ff99;
+      color:#000;
+      box-shadow:0 0 15px #00ff99;
+    }
+
+    .otp-status { font-size:14px; height:1.2rem; margin-top:5px; color:#00ff99; }
+  </style>
+</head>
+
+<body>
+  <div class="signup-container" id="signup-card">
+    <h2>CyberTwin Signup</h2>
+
+    <input type="text" id="signupInput" placeholder="Email or Phone" required>
+
+    <!-- PASSWORD FIELDS -->
+    <div id="passwordFields">
+      <div class="password-wrapper">
+        <input type="password" id="password" placeholder="Password">
+        <span class="toggle-password" onclick="togglePassword('password')">👁</span>
+      </div>
+      <small>Password must include uppercase, lowercase, numbers & symbols</small>
+      <div id="strengthText" class="strength-text"></div>
+      <input type="password" id="confirmPassword" placeholder="Confirm Password">
+    </div>
+
+    <!-- OTP SECTION -->
+    <div id="otpSection" style="display:none;">
+      <button class="send-otp-btn" id="sendOtpBtn">Send OTP to <span id="phoneDisplay"></span></button>
+      <div class="otp-wrapper" style="display:none;" id="otpWrapper">
+        <input type="password" id="otp" placeholder="Enter OTP" maxlength="6">
+        <span class="toggle-password" onclick="togglePassword('otp')">👁</span>
+      </div>
+      <div id="otpStatus" class="otp-status"></div>
+    </div>
+
+    <button class="auth-btn" id="signupBtn">Sign Up</button>
+    <p>Already have an account? <a href="login.html">Login</a></p>
+  </div>
+
+  <!-- SECURITY FACTORS CARD -->
+  <div class="signup-container" id="factors-card">
+    <h2>Secure Your Account</h2>
+    <p style="line-height:1.6rem;color:#c5f5d3;">
+      For your privacy, you must register <strong>2 of 3</strong> security factors now.<br>
+      This prevents attackers who steal credentials from accessing your sensitive scan results.<br>
+      Registering all 3 is <strong>recommended</strong>.
+    </p>
+    <button class="neon-btn" id="opt2">I’ll register 2 (continue)</button>
+    <button class="neon-btn" id="opt3">Register all 3 (recommended)</button>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 CyberTwin | Protecting Your Digital Identity</p>
+  </footer>
+
+<script>
+  let currentOtp = "";
+  let otpSent = false;
+
+  const input = document.getElementById("signupInput");
+  const pwField = document.getElementById("password");
+  const confirm = document.getElementById("confirmPassword");
+  const pwFields = document.getElementById("passwordFields");
+  const otpSection = document.getElementById("otpSection");
+  const otpWrapper = document.getElementById("otpWrapper");
+  const phoneDisplay = document.getElementById("phoneDisplay");
+  const strengthText = document.getElementById("strengthText");
+  const otpStatus = document.getElementById("otpStatus");
+
+  document.addEventListener("DOMContentLoaded", () => document.body.classList.add("fade-in"));
+
+  // Switch between email/password and phone/OTP
+  input.addEventListener("input", () => {
+    const val = input.value.trim();
+    if (/^\d{10}$/.test(val)) {
+      pwFields.style.display = "none";
+      otpSection.style.display = "block";
+      phoneDisplay.textContent = "+91 " + val;
+    } else {
+      pwFields.style.display = "block";
+      otpSection.style.display = "none";
+    }
+  });
+
+  // Send OTP
+  document.getElementById("sendOtpBtn").addEventListener("click", () => {
+    const number = input.value.trim();
+    if (!/^\d{10}$/.test(number)) { alert("Enter a valid 10-digit phone number."); return; }
+    otpStatus.textContent = "Sending OTP...";
+    setTimeout(() => {
+      currentOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      alert(`Your demo OTP is ${currentOtp}`);
+      otpStatus.textContent = "OTP sent successfully!";
+      otpWrapper.style.display = "block";
+      otpSent = true;
+    }, 1200);
+  });
+
+  // Password strength meter
+  pwField.addEventListener("input", () => {
+    const val = pwField.value;
+    let s = 0;
+    if (/[A-Z]/.test(val)) s++;
+    if (/[a-z]/.test(val)) s++;
+    if (/\d/.test(val)) s++;
+    if (/[^A-Za-z0-9]/.test(val)) s++;
+    if (s <= 1) { strengthText.textContent = "Weak"; strengthText.className = "strength-text weak"; }
+    else if (s === 2 || s === 3) { strengthText.textContent = "Medium"; strengthText.className = "strength-text medium"; }
+    else { strengthText.textContent = "Strong"; strengthText.className = "strength-text strong"; }
+  });
+
+  function togglePassword(id) {
+    const f = document.getElementById(id);
+    f.type = f.type === "password" ? "text" : "password";
+  }
+
+  // ✅ Signup logic (one click)
+  document.getElementById("signupBtn").addEventListener("click", () => {
+    const val = input.value.trim();
+    const pw = pwField.value;
+    const cpw = confirm.value;
+    const otp = document.getElementById("otp").value;
+    const strength = strengthText.textContent;
+
+    if (/^\d{10}$/.test(val)) {
+      if (!otpSent) { alert("Please send OTP first."); return; }
+      if (!otp) { alert("Please enter the OTP."); return; }
+      if (otp !== currentOtp) { alert("Invalid OTP!"); return; }
+
+      otpStatus.textContent = "Verified ✅";
+
+      let users = JSON.parse(localStorage.getItem("cyberUsers")) || [];
+      if (!users.find(x => x.email === val)) {
+        users.push({ email: val, password: "", username: val });
+        localStorage.setItem("cyberUsers", JSON.stringify(users));
+      }
+
+      setTimeout(() => transitionToFactors(val), 800);
+    } else {
+      if (!pw || !cpw) { alert("Please fill both password fields."); return; }
+      if (pw !== cpw) { alert("Passwords do not match!"); return; }
+      if (strength === "Weak") { alert("⚠ Password too weak — please choose a stronger password."); return; }
+
+      let users = JSON.parse(localStorage.getItem("cyberUsers")) || [];
+      if (!users.find(x => x.email === val)) {
+        users.push({ email: val, password: pw, username: val.split("@")[0] });
+        localStorage.setItem("cyberUsers", JSON.stringify(users));
+      }
+
+      setTimeout(() => transitionToFactors(val), 800);
+    }
+  });
+
+  // Move to factor setup
+  function transitionToFactors(userVal) {
+    localStorage.setItem("currentSignupUser", userVal);
+    document.getElementById("signup-card").style.display = "none";
+    document.getElementById("factors-card").style.display = "block";
+  }
+
+  // Redirect to pattern.html
+  function goToPattern() {
+    document.body.classList.remove("fade-in");
+    document.body.style.opacity = "0";
+    setTimeout(() => window.location.href = "pattern.html", 400);
+  }
+
+  document.getElementById("opt2").onclick = goToPattern;
+  document.getElementById("opt3").onclick = goToPattern;
+</script>
+
+</body>
+</html>

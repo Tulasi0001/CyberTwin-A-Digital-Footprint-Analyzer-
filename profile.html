@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>CyberTwin - Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Orbitron', monospace;
+      background-color: #0d1117;
+      color: #00ff99;
+      margin: 0;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    body.fade-in {
+      opacity: 1;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(0, 0, 0, 0.9);
+      padding: 15px 30px;
+      box-shadow: 0 0 10px #00ff99;
+    }
+
+    .navbar h1 {
+      color: #00ff99;
+      margin: 0;
+    }
+
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar ul li {
+      margin-left: 25px;
+    }
+
+    .navbar ul li a {
+      color: #00ff99;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .navbar ul li a:hover {
+      color: #1abc9c;
+      text-shadow: 0 0 10px #00ff99, 0 0 15px #1abc9c;
+    }
+
+    /* PROFILE CONTAINER */
+    .profile-container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 30px;
+      background-color: rgba(0, 0, 0, 0.85);
+      border-radius: 15px;
+      box-shadow: 0 0 20px #00ff99;
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .profile-header img {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: 3px solid #00ff99;
+      box-shadow: 0 0 20px #00ff99;
+      margin-bottom: 15px;
+    }
+
+    .profile-header h2 {
+      margin: 10px 0;
+      font-size: 26px;
+    }
+
+    .profile-header p {
+      font-size: 18px;
+    }
+
+    /* DIGITAL TWIN SECTION */
+    .digital-twin {
+      margin-top: 40px;
+      margin-bottom: 50px;
+      padding: 25px;
+      background-color: rgba(0, 0, 0, 0.9);
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00ff99;
+    }
+
+    .digital-twin h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #1abc9c;
+    }
+
+    .digital-twin ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .digital-twin ul li {
+      background-color: rgba(25, 24, 24, 0.9);
+      margin: 10px 0;
+      padding: 12px;
+      border-left: 4px solid #00ff99;
+      border-radius: 8px;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .digital-twin ul li:hover,
+    .recommendations ul li:hover {
+      box-shadow: 0 0 10px #00ff99;
+      transform: scale(1.02);
+      transition: all 0.2s;
+    }
+
+
+    .risk-tag {
+      font-size: 14px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+      color: #0d1117;
+    }
+
+    .low {
+      background: #2ecc71;
+    }
+
+    .medium {
+      background: #f1c40f;
+    }
+
+    .high {
+      background: #e67e22;
+    }
+
+    .critical {
+      background: #e74c3c;
+    }
+
+    /* RECOMMENDATIONS */
+    .recommendations {
+      margin-top: 50px;
+      margin-bottom: 50px;
+      padding: 20px;
+      background-color: rgba(0, 0, 0, 0.9);
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00ff99;
+    }
+
+    .recommendations h3 {
+      margin-bottom: 15px;
+      color: #1abc9c;
+      text-align: center;
+    }
+
+    .recommendations ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .recommendations ul li {
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .recommend-critical {
+      border-left: 4px solid #e74c3c;
+      color: #e74c3c;
+    }
+
+    .recommend-high {
+      border-left: 4px solid #e67e22;
+      color: #e67e22;
+    }
+
+    .recommend-medium {
+      border-left: 4px solid #f1c40f;
+      color: #f1c40f;
+    }
+
+    .recommend-low {
+      border-left: 4px solid #2ecc71;
+      color: #2ecc71;
+    }
+
+    .misuse-section {
+      background-color: rgba(20, 0, 0, 0.85);
+      border: 1px solid #ff1a1a;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 50px;
+      margin-bottom: 50px;
+      box-shadow: 0 0 20px #ff1a1a;
+    }
+
+    .misuse-section h3 {
+      color: #ff4d4d;
+      margin-bottom: 15px;
+      text-shadow: 0 0 8px #ff1a1a;
+    }
+
+    .misuse-section ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .misuse-section li {
+      margin: 8px 0;
+      color: #ffcccc;
+      font-size: 15px;
+    }
+
+    .misuse-section li strong {
+      color: #ff6666;
+    }
+
+    ::selection {
+      background: #97a1a1;
+      color: #080808;
+    }
+
+    .risk-gauge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 50px;
+      margin-bottom: 50px;
+    }
+
+    .gauge-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: #111827;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 30px #27e398;
+    }
+
+    .gauge-fill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 150%;
+      height: 150%;
+      border-radius: 50%;
+      transform-origin: center;
+      background: conic-gradient(#00ffff 0%,
+          #ff00ff 40%,
+          #ffff00 75%,
+          #ff00aa 100%);
+
+
+    }
+
+
+    .gauge-cover {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      width: 120px;
+      height: 120px;
+      background: #0d1117;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #e71d3e;
+      text-shadow: 2px 2px 8px red;
+      font-weight: bold;
+      font-size: 24px;
+    }
+
+
+
+
+
+    #exposureChart {
+
+      display: block;
+      margin: 0 auto 50px auto;
+      max-width: 80%;
+      /* responsive */
+      height: 350px;
+      /* taller */
+    }
+
+    /* FADE-IN ANIMATION */
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      opacity: 0;
+      /* start hidden */
+      animation: fadeInUp 0.8s forwards;
+      /* runs animation */
+    }
+
+
+    .footer {
+      background: rgba(0, 0, 0, 0.85);
+      color: #00ff99;
+      text-align: center;
+      padding: 20px;
+      box-shadow: 0 0 10px #00ff99;
+      width: 100%;
+    }
+
+    .footer a {
+      color: #1abc9c;
+      text-decoration: none;
+      margin: 0 10px;
+      transition: 0.3s;
+    }
+
+    .footer a:hover {
+      color: #00ff99;
+      text-shadow: 0 0 10px #00ff99;
+    }
+
+
+    /* To allow custom delay via inline style */
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <h1>CyberTwin</h1>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="about.html">About</a></li>
+      <li>
+        <a href="account.html">
+          <i class="fa fa-user"></i>
+        </a>
+      </li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="profile-container">
+    <div class="profile-header">
+      <img src="" alt="User image">
+      <h2 id="username">User</h2>
+      <p>Risk Score: <span id="riskScore" style="color: red;">75% (High)</span></p>
+    </div>
+
+
+    <!-- DIGITAL TWIN SECTION -->
+    <div class="digital-twin fade-in" style="animation-delay:0.2s;">
+      <h2>Digital Twin Profile</h2>
+      <ul>
+        <li><span>Email:</span> Found in 2 breaches <span class="risk-tag high">High</span></li>
+        <li><span>Birthday:</span> Visible on Instagram <span class="risk-tag medium">Medium</span></li>
+        <li><span>Phone number:</span> Leaked in 1 database <span class="risk-tag critical">Critical</span></li>
+        <li><span>Workplace:</span> Public on LinkedIn <span class="risk-tag medium">Medium</span></li>
+        <li><span>Location tags:</span> Found in 15 posts <span class="risk-tag high">High</span></li>
+        <li><span> Vocabulary style:</span> Casual, often using “bro” and 👍🏻 emojis <span
+            class="risk-tag low">Low</span></li>
+        <li><span>Address:</span> No such data exposed <span class="risk-tag low">Low</span></li>
+        <li><span>IP Address:</span> logged by 7 trackers across websites <span class="risk-tag low">medium</span></li>
+
+      </ul>
+    </div>
+
+    <div class="risk-gauge fade-in" style="animation-delay:0.4s;">
+      <div class="gauge-circle">
+        <div class="gauge-fill" style="transform: rotate(202.5deg);"></div> <!-- Adjust rotation for risk -->
+        <div class="gauge-cover">
+          <span>75%</span> <!-- Risk Score -->
+        </div>
+      </div>
+      <p>Digital Exposure Risk</p>
+    </div>
+    <!-- Exposure Chart -->
+    <canvas id="exposureChart" width="800" height="400"></canvas>
+
+
+
+    <!-- RECOMMENDATIONS -->
+    <div class="recommendations fade-in" style="animation-delay:0.6s;">
+      <h3>Actionable Recommendations</h3>
+      <ul>
+        <li class="recommend-critical">Change your passwords immediately for accounts exposed in breaches.</li>
+        <li class="recommend-high">Avoid posting your location in real-time on social media.</li>
+        <li class="recommend-medium">Limit who can see your birthday and workplace info.</li>
+        <li class="recommend-low">Be mindful of your vocabulary patterns; attackers can mimic you.</li>
+      </ul>
+    </div>
+
+    <div class="misuse-section fade-in" style="animation-delay:0.8s;">
+      <h3>⚠️ Potential Misuse of Your Data</h3>
+      <ul>
+        <li><strong>Email breaches</strong> → Phishing, spam, credential stuffing.</li>
+        <li><strong>Phone number leaks</strong> → SIM swapping, scam calls.</li>
+        <li><strong>Location tags</strong> → Stalking, burglary risks.</li>
+        <li><strong>Workplace info</strong> → Spear-phishing from fake colleagues.</li>
+        <li><strong>Birthday</strong> → Easier password guessing, targeted scams.</li>
+        <li><strong>Vocabulary style</strong> → Hackers can mimic slang/phrases (“bro”, emojis, etc.) to impersonate you
+          in chats or emails.</li>
+        <li><strong>Behavioral patterns</strong> → Timing of likes/comments can reveal daily routines, making targeted
+          scams easier.</li>
+
+      </ul>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 CyberTwin | Protecting Your Digital Identity</p>
+    <p>
+      <a href="about.html">About</a> |
+      <a href="contact.html">Contact</a> |
+      <a href="#">Privacy Policy</a>
+    </p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (function () {
+      // 1. Get stored logged-in user
+      const storedUser = JSON.parse(localStorage.getItem("cyberUser"));
+
+      // 2. Check URL params
+      const params = new URLSearchParams(window.location.search);
+      const target = params.get("target");   // from "Scan Another Identity"
+
+      let username;
+
+      if (target) {
+        // If scanning another identity → format nicely
+        if (target.includes("@")) {
+          username = target.split("@")[0]; // show only before @
+        } else {
+          username = target; // phone or username
+        }
+      } else if (storedUser && storedUser.username) {
+        // Default scan → use logged-in username
+        username = storedUser.username;
+      } else {
+        username = "Guest";
+      }
+
+      // 🔹 Random risk each load (between 40 and 95)
+      const risk = Math.floor(Math.random() * (95 - 40 + 1)) + 40;
+
+      // Update username
+      document.getElementById("username").innerText = username;
+
+      // Update risk
+      const riskEl = document.getElementById("riskScore");
+      const level = risk >= 80 ? "Critical" : risk >= 70 ? "High" : risk >= 50 ? "Medium" : "Low";
+      riskEl.innerText = `${risk}% (${level})`;
+      riskEl.style.color = risk >= 80 ? "#ff4d4d" : risk >= 70 ? "#e67e22" : risk >= 50 ? "#f1c40f" : "#2ecc71";
+
+      // Gauge
+      document.querySelector(".gauge-fill").style.transform = `rotate(${135 + (risk / 100) * 180}deg)`;
+      document.querySelector(".gauge-cover span").innerText = `${risk}%`;
+
+      // Exposures based on risk
+      const exposures = [
+        Math.round(risk / 30),  // Email
+        Math.round(risk / 40),  // Phone
+        Math.round(risk / 20),  // IP
+        Math.round(risk / 50),  // Birthday
+        Math.round(risk / 10)   // Location
+      ];
+
+      const ctx = document.getElementById('exposureChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Email', 'Phone', 'IP', 'Birthday', 'Location'],
+          datasets: [{
+            label: 'Exposures',
+            data: exposures,
+            backgroundColor: ['#00ffff', '#ff00ff', '#ffff00', '#ff00aa', '#aa00ff'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, ticks: { color: "#fff" }, grid: { color: "rgba(0,255,255,0.1)" } },
+            x: { ticks: { color: "#fff" }, grid: { color: "transparent" } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    })();
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.body.classList.add("fade-in");
+    });
+
+    document.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        document.body.classList.remove("fade-in");
+        setTimeout(() => {
+          window.location.href = link.href;
+        }, 500);
+      });
+    });
+
+  </script>
+
+</body>
+
+</html>

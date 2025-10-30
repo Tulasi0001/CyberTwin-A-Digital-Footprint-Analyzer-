@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>CyberTwin - About</title>
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Orbitron', monospace;
+      background-color: #0d1117;
+      color: #00ff99;
+      margin: 0;
+      padding: 0;
+
+      opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+    }
+
+    body.fade-in {
+  opacity: 1;
+}
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(0, 0, 0, 0.9);
+      padding: 15px 30px;
+      box-shadow: 0 0 10px #00ff99;
+    }
+
+    .navbar h1 {
+      color: #00ff99;
+      margin: 0;
+    }
+
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar ul li {
+      margin-left: 25px;
+    }
+
+    .navbar ul li a {
+      color: #00ff99;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .navbar ul li a:hover {
+      color: #1abc9c;
+      text-shadow: 0 0 5px #00ff99;
+    }
+
+    /* ABOUT SECTIONS */
+    .about-section {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 25px;
+      background-color: rgba(0, 0, 0, 0.85);
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00ff99;
+    }
+
+    .about-section h2 {
+      margin-bottom: 15px;
+      text-align: center;
+      text-shadow: 0 0 5px #00ff99, 0 0 10px #1abc9c;
+    }
+
+    .about-section p {
+      line-height: 1.6;
+      font-size: 15px;
+      margin-bottom: 15px;
+    }
+
+    .about-section ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .about-section ul li {
+      margin: 8px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .about-section ul li::before {
+      content: "✔";
+      color: #1abc9c;
+      position: absolute;
+      left: 0;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 20px;
+      background-color: rgba(0, 0, 0, 0.9);
+      margin-top: 40px;
+      font-size: 14px;
+      box-shadow: 0 -2px 10px #00ff99;
+    }
+
+    footer p {
+      margin: 5px 0;
+      color: #ccc;
+    }
+
+
+  </style>
+</head>
+
+<body>
+
+  <div class="navbar">
+    <h1>CyberTwin</h1>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="about.html">About</a></li>
+      <li>
+  <a href="account.html">
+    <i class="fa fa-user"></i> 
+  </a>
+</li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="about-section">
+    <h2>About CyberTwin</h2>
+    <p>CyberTwin is a web-based platform that helps individuals understand, analyze, and protect their
+      <strong>digital footprint</strong>. Every action online — from social media posts to website logins —
+      leaves traces of personal information. CyberTwin builds a “digital twin” profile, showing what is publicly visible
+      and how attackers could misuse it.</p>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="about-section">
+    <h2>🌐 Our Mission</h2>
+    <p>To empower individuals with knowledge of their online presence and provide clear, actionable steps to
+      <strong>minimize digital risks</strong> and protect privacy.</p>
+  </div>
+
+  <!-- Section 3 -->
+  <div class="about-section">
+    <h2>🔐 Key Features</h2>
+    <ul>
+      <li>Digital Footprint Analysis</li>
+      <li>Risk Score Visualization</li>
+      <li>Actionable Recommendations</li>
+      <li>Potential Misuse Scenarios</li>
+      <li>Consent-based Identity Scanning</li>
+    </ul>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="about-section">
+    <h2>💡 Why CyberTwin?</h2>
+    <p>Unlike typical security tools, CyberTwin focuses on <strong>user awareness</strong>. By simulating what attackers
+      could see and exploit, we allow individuals to <em>think like hackers</em> and proactively protect themselves.</p>
+  </div>
+
+  <!-- Footer -->
+<footer class="footer">
+    <p>© 2025 CyberTwin | Protecting Your Digital Identity</p>
+    <p>
+      <a href="about.html">About</a> | 
+      <a href="contact.html">Contact</a> | 
+      <a href="#">Privacy Policy</a>
+    </p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("fade-in");
+});
+
+document.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", e => {
+    e.preventDefault();
+    document.body.classList.remove("fade-in");
+    setTimeout(() => {
+      window.location.href = link.href;
+    }, 500);
+  });
+});
+
+  </script>
+</body>
+
+</html>

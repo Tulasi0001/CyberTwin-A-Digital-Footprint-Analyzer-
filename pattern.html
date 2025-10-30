@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CyberTwin — Secure Setup (pattern_v7_3_final)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#041016;
+    --bg2:#08161f;
+    --card:#0f1618;
+    --text:#eafcf4;
+    --muted:#bfeee1;
+    --muted-dim:#9fcfbb;
+    --mint1:#63e0c6;
+    --mint2:#75bfff;
+    --violet:#9d82ff;
+    --danger:#ff6b6b;
+    --radius:14px;
+  }
+
+  /* --- Page layout: container scrolls, header stays sticky inside it --- */
+  html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#061219;color:var(--text);font-family:Inter,system-ui,Arial;}
+  body{display:flex;justify-content:center;align-items:flex-start;padding:28px;overflow:hidden;}
+
+  /* Alive background drift */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(900px 460px at 6% 22%, rgba(99,224,196,0.03), transparent),
+      radial-gradient(900px 460px at 92% 82%, rgba(157,130,255,0.02), transparent),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    filter:contrast(1.05) saturate(1.02);
+    animation: bgDrift 14s ease-in-out infinite alternate;
+  }
+  @keyframes bgDrift{0%{transform:scale(1)}50%{transform:scale(1.01)}100%{transform:scale(1)}}
+
+  /* Main wrap - internal scroll area so header can be sticky inside it */
+  .wrap::-webkit-scrollbar{display:none;}
+  .wrap{
+    width:100%; max-width:1180px; height:calc(100vh - 56px); border-radius:16px; padding:18px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006));
+    box-shadow:0 28px 86px rgba(2,6,8,0.72); border:1px solid rgba(255,255,255,0.03);
+    position:relative; overflow:auto; scrollbar-width:none;
+  }
+
+  /* Header sticky inside wrap */
+  .wrap-header{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;
+    position:sticky; top:12px; background:linear-gradient(180deg, rgba(4,10,12,0.3), rgba(4,8,10,0.15));
+    z-index:220; padding:8px 10px; border-radius:10px;
+    backdrop-filter: blur(6px); border:1px solid rgba(255,255,255,0.02);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--mint1),var(--mint2));display:flex;align-items:center;justify-content:center;color:#042021;font-weight:900;font-size:18px;flex-shrink:0;box-shadow:0 8px 30px rgba(99,224,196,0.06)}
+  h1{font-size:20px;margin:0;color:var(--text)}
+  .lead{margin:0;color:var(--muted-dim);font-size:13px}
+
+  main{display:flex;gap:22px;align-items:flex-start;padding-top:8px}
+  .left{flex:1;min-width:480px;padding-right:6px}
+  .right{width:360px;flex-shrink:0}
+
+  .card{ border-radius:12px; padding:16px; margin-bottom:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.007), rgba(255,255,255,0.004));
+    border:1px solid rgba(255,255,255,0.02); transition:transform .16s ease, box-shadow .16s ease, border-color .16s;
+    position:relative; overflow:visible;
+  }
+  .card.glow{ box-shadow: 0 18px 46px rgba(99,224,196,0.04); border-color: rgba(99,224,196,0.06); }
+  .card h3{margin:0;font-size:18px;color:var(--text)}
+  .muted{color:var(--muted); font-size:14px}
+
+  .choose-row{display:flex;gap:12px;margin-top:12px}
+  .toggle{ flex:1;display:flex;align-items:center;justify-content:center;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
+    cursor:pointer;background:transparent;color:var(--text);transition:transform .12s,box-shadow .12s; font-weight:800;}
+  .toggle:hover{ transform:translateY(-6px); box-shadow:0 20px 60px rgba(2,6,8,0.6); }
+  .toggle.selected{ background:linear-gradient(90deg, rgba(99,224,196,0.06), rgba(127,191,255,0.04)); border-color: rgba(118,225,204,0.12); box-shadow: 0 18px 46px rgba(99,224,196,0.06); }
+
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.04);
+    background:transparent; color:var(--text); cursor:pointer; font-weight:800; font-size:15px; transition:transform .12s, box-shadow .14s; }
+  .btn:hover{ transform:translateY(-4px); box-shadow:0 18px 46px rgba(99,224,196,0.06); }
+  .btn:active{ transform:translateY(0) scale(.986); }
+  .btn.primary{ background:linear-gradient(90deg,var(--mint1),var(--mint2)); color:#031718; border:none; box-shadow:0 18px 56px rgba(99,224,196,0.14); }
+  .btn.ghost{ background:transparent; color:var(--muted-dim); border:1px solid rgba(255,255,255,0.03); }
+
+  .pin-input{ width:100%; max-width:320px; padding:14px; border-radius:10px; border:1px solid rgba(255,255,255,0.03); background:transparent; color:var(--text); text-align:center; font-size:18px; outline:none }
+  .pin-input::placeholder{ color:rgba(255,255,255,0.12); }
+  .pin-input:focus{ box-shadow:0 10px 40px rgba(99,224,196,0.09); border-color: rgba(99,224,196,0.12); }
+
+  .summary-list{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap }
+  .pill{ padding:8px 12px; border-radius:999px; background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); font-weight:800; color:var(--text); }
+
+  .incomplete-note{ color:var(--danger); font-weight:800; margin-top:8px; font-size:14px }
+
+  .checkbox-row{ display:flex; align-items:center; gap:8px; margin-top:10px; white-space:normal; word-break:break-word; }
+
+  /* Modal backdrop / centered */
+  .modal-backdrop{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background: rgba(0,0,0,0.55); z-index:4000; padding:20px; }
+  .modal{ width:100%; max-width:920px; background: linear-gradient(180deg,#071217,#0b1418); border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.03); box-shadow:0 30px 80px rgba(0,0,0,0.7); color:var(--text); }
+
+  /* Instruction card solid */
+  .instr-card{ width:420px; background: rgba(12,18,22,0.98); border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.04); box-shadow:0 12px 36px rgba(0,0,0,0.45); }
+  .instr-card h3{ margin:0; color:var(--text); font-size:18px }
+  .instr-card p{ margin-top:8px; color:var(--muted); font-size:15px }
+
+  /* Review canvas */
+  #reviewCanvas{ width:100%; height:360px; border-radius:10px; background:linear-gradient(180deg,#061017,#07131a); display:block; border:1px solid rgba(255,255,255,0.02) }
+
+  /* Replay overlay and orbs */
+  .replay-overlay{ position:fixed; inset:0; z-index:6000; pointer-events:none; display:none; }
+  .screen-orb{ position:fixed; width:52px; height:52px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:6100; }
+
+  /* Gesture editor full screen */
+  .gesture-editor{ position:fixed; inset:0; z-index:5500; display:none; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(4,8,12,0.7), rgba(4,6,8,0.6)); padding:32px; }
+  .gesture-canvas{ width:100%; max-width:1100px; height:620px; border-radius:12px; background:linear-gradient(180deg,#071017,#06121a); border:1px solid rgba(255,255,255,0.03); box-shadow:0 40px 80px rgba(2,6,8,0.8); }
+
+  .toast{ position:fixed; bottom:18px; right:18px; background: rgba(99,224,196,0.06); color:var(--mint1); padding:10px 14px; border-radius:10px; font-size:13px; opacity:0; transform:translateY(10px); transition: all .26s; z-index:9000; }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  /* responsive */
+  @media (max-width:980px){ main{flex-direction:column} .right{width:100%} #reviewCanvas{height:260px} .instr-card{width:92%} .gesture-canvas{height:420px} }
+
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <!-- Header (sticky inside the scrollable wrap) -->
+    <div class="wrap-header" id="wrapHeader">
+      <div class="brand">
+        <div class="logo">CT</div>
+        <div>
+          <h1>CyberTwin — Secure Setup</h1>
+          <p class="lead">Register at least two security factors to secure your scans and account.</p>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--muted-dim)">Step • Register factors</div>
+    </div>
+
+    <!-- Main content -->
+    <main>
+      <section class="left">
+        <!-- Choice card -->
+        <div class="card glow" id="chooseCard">
+          <h3>Pick at least <b>2</b> factors</h3>
+          <p class="muted">Combine something you <em>know</em> with something you <em>do</em>. Registering all 3 is recommended.</p>
+          <div class="choose-row" style="margin-top:12px">
+            <div class="toggle" id="optPin"><input type="checkbox" id="pinChk" style="display:none">PIN</div>
+            <div class="toggle" id="optPattern"><input type="checkbox" id="patternChk" style="display:none">Gesture</div>
+            <div class="toggle" id="optTouch"><input type="checkbox" id="touchChk" style="display:none">Touch (4 taps)</div>
+          </div>
+        </div>
+
+        <!-- PIN card -->
+        <div class="card glow" id="cardPin" style="display:none;">
+          <h3>Set 6-digit PIN</h3>
+          <p class="muted">Avoid trivial combos (111111, 123456); use something memorable but private.</p>
+          <div style="display:flex;flex-direction:column;align-items:center;margin-top:12px">
+            <!-- Default: password type -->
+            <input id="pinField1" type="password" class="pin-input" inputmode="numeric" placeholder="Enter 6-digit PIN" autocomplete="off" autocorrect="off" autocapitalize="off">
+            <div style="position:relative;width:100%;display:flex;justify-content:center;margin-top:10px">
+              <input id="pinField2" type="password" class="pin-input" inputmode="numeric" placeholder="Confirm PIN" autocomplete="off" autocorrect="off" autocapitalize="off">
+              <span id="showHidePin" style="position:absolute;right:20px;top:12px;color:var(--mint1);cursor:pointer;font-weight:800">Show</span>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:10px">
+              <button class="btn ghost" id="pinClear">Clear</button>
+              <div style="flex:1"></div>
+            </div>
+            <div id="pinIncomplete" class="incomplete-note" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- Gesture card -->
+        <div class="card glow" id="cardPattern" style="display:none">
+          <h3>Gesture (large editor)</h3>
+          <p class="muted">Click Edit to open the full-screen gesture editor. Draw freely; lifts create separate strokes.</p>
+          <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+            <button class="btn ghost" id="editGesture">Edit Gesture</button>
+            <button class="btn ghost" id="patternReplayInline" style="display:none">Replay saved gesture</button>
+            <div style="flex:1"></div>
+          </div>
+          <div id="patternPreview" class="muted" style="margin-top:12px;font-weight:700">No gesture saved</div>
+          <div id="patternIncomplete" class="incomplete-note" style="display:none"></div>
+        </div>
+
+        <!-- Touch card -->
+        <div class="card glow" id="cardTouch" style="display:none;">
+          <h3>Register 4 Touches</h3>
+          <p class="muted">Tap anywhere on the visible screen 4 times — away from active buttons/inputs. Use Replay to review.</p>
+          <div class="touch-area" style="margin-top:8px">
+            <div class="touch-counter" id="touchCount">Touches captured: 0 / 4</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn ghost" id="startTouch">Start Capture</button>
+              <button class="btn ghost" id="replayTouch">Replay</button>
+              <button class="btn ghost" id="clearTouch">Clear</button>
+              <div style="flex:1"></div>
+            </div>
+            <div id="touchIncomplete" class="incomplete-note" style="display:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right summary / actions -->
+      <aside class="right">
+        <div class="card glow summary">
+          <h4>Selection Summary</h4>
+          <p class="muted" id="summaryText">No factors registered yet.</p>
+          <div class="summary-list" id="summaryList"></div>
+
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+            <button class="btn" id="instructionBtn">Show Instructions</button>
+            <button class="btn primary" id="sealBtn" disabled>Register & Seal</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px"><p class="muted"><strong>Note:</strong> You will use these during login and scans. Keep backup code safe.</p></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Instruction modal (solid) -->
+  <div class="modal-backdrop" id="instrModal" aria-hidden="true">
+    <div class="instr-card" role="dialog" aria-modal="true" aria-labelledby="instrTitle">
+      <h3 id="instrTitle">Instruction</h3>
+      <p id="instrBody" class="muted" style="margin-top:8px"></p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+        <button class="btn ghost" id="instrCloseBtn">Close</button>
+        <button class="btn primary" id="instrGotBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-warning modal -->
+  <div class="modal-backdrop" id="preWarningModal" aria-hidden="true">
+    <div class="modal" style="max-width:520px; border:1px solid rgba(255,107,107,0.12); box-shadow:0 24px 64px rgba(255,107,107,0.09)">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="font-size:28px;color:var(--danger)">⚠</div>
+        <div>
+          <div style="font-weight:800;font-size:18px">Losing your factors may be permanent</div>
+          <div class="muted" style="margin-top:6px">If you lose the registered factors and backup code, account recovery becomes difficult. Do you want to proceed?</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+        <button class="btn ghost" id="preWarnCancel">Cancel</button>
+        <button class="btn primary" id="preWarnOk">OK — Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm modal -->
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="modal" style="max-width:760px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:800;font-size:20px">Final Confirmation</div>
+          <div class="muted" style="margin-top:6px">Please confirm the statements below before sealing your factors.</div>
+        </div>
+        <div><button class="btn" id="confirmCancel">Back</button></div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:14px">
+        <div style="flex:1">
+          <div style="padding:10px;border-radius:8px;background:rgba(255,107,107,0.03);border:1px solid rgba(255,107,107,0.06);font-weight:800;color:var(--danger)">⚠ This action is serious. Losing factors may prevent access.</div>
+          <div style="margin-top:12px" class="muted">Please check all statements to continue.</div>
+
+          <div class="checkbox-row"><input type="checkbox" id="ack1"><label for="ack1" style="color:var(--danger);margin-left:8px"> I understand this action is irreversible.</label></div>
+          <div class="checkbox-row"><input type="checkbox" id="ack2"><label for="ack2" style="color:var(--danger);margin-left:8px"> I will securely store my backup code when shown.</label></div>
+          <div class="checkbox-row"><input type="checkbox" id="ack3"><label for="ack3" style="color:var(--danger);margin-left:8px"> I accept that loss of factors may prevent access.</label></div>
+        </div>
+
+        <div style="width:320px">
+          <div style="font-weight:800">Preview (full review follows)</div>
+          <div style="margin-top:10px"><div style="font-weight:700">PIN</div><div id="previewPin" class="muted">••••••</div></div>
+          <div style="margin-top:12px"><div style="font-weight:700">Gesture</div><div id="previewGestureHint" class="muted">Gesture will replay in final review</div></div>
+          <div style="margin-top:12px"><div style="font-weight:700">Touch</div><div id="previewTouchHint" class="muted">Touch will replay on the full screen</div></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+        <button class="btn ghost" id="confirmBack">Back</button>
+        <button class="btn primary" id="confirmProceed" disabled>Confirm & Proceed to Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Review modal -->
+  <div class="modal-backdrop" id="reviewModal" aria-hidden="true">
+    <div class="modal" style="max-width:980px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:800;font-size:20px">Final Review — Verify Registered Factors</div>
+          <div class="muted" style="margin-top:6px">Playback will start when you click replay buttons. You may replay afterwards.</div>
+        </div>
+        <div><button class="btn" id="reviewClose">Close</button></div>
+      </div>
+
+      <div style="display:flex;gap:18px;margin-top:14px">
+        <div style="flex:1;min-width:480px">
+          <div style="margin-bottom:12px">
+            <div style="font-weight:800">🔐 Your PIN</div>
+            <div class="pin-mask" id="reviewPinMask">••••••</div>
+            <div style="margin-top:8px"><button class="btn ghost" id="toggleReviewPin">Show</button></div>
+          </div>
+
+        <div style="margin-top:12px">
+  <div style="font-weight:800;margin-bottom:8px">✍︎ Gesture Replay</div>
+  <canvas id="reviewCanvas"></canvas>
+  <div style="margin-top:8px" class="muted">
+    Gesture will play once. Use the replay button to run again.
+  </div>
+</div>
+
+<!-- Place the gesture review canvas BELOW this -->
+<div id="reviewGestureWrap" style="margin-top:18px;text-align:center;">
+  <canvas id="reviewGestureCanvas"
+    style="background:linear-gradient(180deg,#071017,#0a161e);
+           border-radius:16px;
+           box-shadow:0 0 40px rgba(157,130,255,0.25);
+           width:100%;
+           max-width:720px;
+           height:400px;
+           margin:14px auto;
+           display:block;">
+  </canvas>
+  <button class="btn ghost" id="replayReviewBtn"
+    style="margin-top:12px;display:none;">Replay Factors</button>
+</div>
+
+       
+  <button class="btn ghost" id="replayReviewBtn" style="margin-top:10px;display:none;">Replay Factors</button>
+</div>
+
+        <div style="width:320px">
+          <div class="card" style="padding:12px">
+            <div style="font-weight:800">Touch Replay</div>
+            <div class="muted" style="margin-top:12px">Touch orbs will replay on the full screen after gesture playback.</div>
+            <div style="margin-top:12px">
+              <div class="checkbox-row"><input type="checkbox" id="confirmRemember"><label for="confirmRemember" style="font-weight:800;margin-left:8px">I remember and accept the consequences of losing my factors.</label></div>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+              <button class="btn" id="replayAgainBtn" style="display:none">Play Replays Again</button>
+              <button class="btn primary" id="toBackupBtn" disabled>Continue to Backup Code</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🧩 Backup Code Modal -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal" style="max-width:640px;text-align:center">
+    <div class="big-title" style="color:#ff6b6b">
+      ⚠ Your Backup Code — Keep This Safe
+    </div>
+    <div class="sub" style="margin-bottom:12px">
+      This is the only recovery method. Losing it may permanently deny access to your CyberTwin account.
+    </div>
+
+    <div style="margin:16px 0">
+      <div id="backupCode"
+        style="font-family:'Courier New',monospace;
+               font-size:24px;
+               color:#9DE0C4;
+               background:rgba(255,255,255,0.05);
+               border:1px solid rgba(255,255,255,0.1);
+               border-radius:12px;
+               padding:14px 22px;
+               display:inline-block;
+               box-shadow:0 0 25px rgba(157,130,255,0.25);
+               letter-spacing:2px;">
+        GENERATING...
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+      <button class="btn" id="copyBackup">Copy</button>
+      <button class="btn" id="downloadBackup">Download .txt</button>
+    </div>
+
+    <div style="margin-top:12px;color:rgba(255,255,255,0.75);font-size:13px;">
+      Save this code offline (not in cloud notes). This code will be shown only once in this demo.
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+      <button class="btn primary" id="finishBackup" disabled>
+        I’ve Saved It — Finish Setup
+      </button>
+    </div>
+    
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+  <!-- Gesture editor (full-screen modal) -->
+  <div class="gesture-editor" id="gestureEditor" aria-hidden="true">
+    <div style="width:100%;max-width:1160px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-weight:800;font-size:18px">Gesture Editor — Draw your gesture</div>
+        <div style="display:flex;gap:10px">
+          <button class="btn ghost" id="gestureClear">Clear</button>
+          <button class="btn ghost" id="gestureReplay">Replay</button>
+          <button class="btn primary" id="gestureSave">Save & Return</button>
+        </div>
+      </div>
+      <canvas id="gestureCanvas" class="gesture-canvas"></canvas>
+    </div>
+  </div>
+
+
+  <!-- Replay overlay (orbs only, no dim) -->
+  <div id="replayOverlay" class="replay-overlay" aria-hidden="true">
+    <div id="replayOrbsContainer"></div>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+<script>
+
+  // 🔄 Auto-clear stored factors if this is a new signup
+const currentUser = localStorage.getItem("currentSignupUser");
+const lastUser = localStorage.getItem("lastRegisteredUser");
+
+if (currentUser && currentUser !== lastUser) {
+  localStorage.removeItem("cyberFactors_v7_3");
+  localStorage.removeItem("gesturePathNormalized");
+  localStorage.removeItem("backupCode");
+  localStorage.removeItem("touchPoints");
+}
+// ✅ Skip restoring old drafts if it's a new user
+const skipRestore = currentUser && currentUser !== lastUser;
+
+
+/* ==========================================================================
+   CyberTwin pattern_v7_3_final.js
+   - Full, self-contained behavior for PIN, Gesture, Touch, Final Review, Backup
+   ========================================================================== */
+
+/* --- Helpers --- */
+const $ = id => document.getElementById(id);
+function showToast(msg, ms=1400){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), ms); }
+async function sha256Hex(str){ const enc=new TextEncoder(); const buf=await crypto.subtle.digest('SHA-256', enc.encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+function randSalt(n=12){ const a=crypto.getRandomValues(new Uint8Array(n)); return Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+
+/* --- Elements & state --- */
+const optPin = $('optPin'), optPattern = $('optPattern'), optTouch = $('optTouch');
+const pinChk = $('pinChk'), patternChk = $('patternChk'), touchChk = $('touchChk');
+const cardPin = $('cardPin'), cardPattern = $('cardPattern'), cardTouch = $('cardTouch');
+const pinField1 = $('pinField1'), pinField2 = $('pinField2'), showHidePin = $('showHidePin'), pinClear = $('pinClear');
+const editGesture = $('editGesture'), patternReplayInline = $('patternReplayInline');
+const startTouch = $('startTouch'), replayTouch = $('replayTouch'), clearTouch = $('clearTouch'), touchCount = $('touchCount');
+const summaryText = $('summaryText'), summaryList = $('summaryList'), sealBtn = $('sealBtn'), instructionBtn = $('instructionBtn');
+
+const instrModal = $('instrModal'), instrTitle = $('instrTitle'), instrBody = $('instrBody'), instrCloseBtn = $('instrCloseBtn'), instrGotBtn = $('instrGotBtn');
+const preWarningModal = $('preWarningModal'), preWarnCancel = $('preWarnCancel'), preWarnOk = $('preWarnOk');
+const confirmModal = $('confirmModal'), confirmProceed = $('confirmProceed'), confirmBack = $('confirmBack'), confirmCancel = $('confirmCancel');
+const ack1 = $('ack1'), ack2 = $('ack2'), ack3 = $('ack3');
+
+const reviewModal = $('reviewModal'), reviewCanvas = $('reviewCanvas'), reviewClose = $('reviewClose'), toggleReviewPin = $('toggleReviewPin'), reviewPinMask = $('reviewPinMask');
+const replayAgainBtn = $('replayAgainBtn'), toBackupBtn = $('toBackupBtn'), confirmRemember = $('confirmRemember');
+
+const backupModal = $('backupModal'), backupCode = $('backupCode'), copyBackup = $('copyBackup'), downloadBackup = $('downloadBackup'), finishBackup = $('finishBackup');
+
+const replayOverlay = $('replayOverlay'), replayOrbsContainer = $('replayOrbsContainer');
+
+const gestureEditor = $('gestureEditor'), gestureCanvas = $('gestureCanvas'), gestureClear = $('gestureClear'), gestureReplay = $('gestureReplay'), gestureSave = $('gestureSave');
+
+const patternPreview = $('patternPreview');
+const patternIncomplete = $('patternIncomplete'), pinIncomplete = $('pinIncomplete'), touchIncomplete = $('touchIncomplete');
+
+const DRAFT_KEY = 'cyberDraft_v7_3';
+const FACTORS_KEY = 'cyberFactors_v7_3';
+
+/* State */
+let touchPoints = [];         // normalized [x,y] pairs (viewport normalized)
+let capturing = false;
+let gestureSaved = false;
+let gestureStrokes = [];      // array of strokes; each stroke is array of [x,y] normalized coords
+let previewGesture = null;
+let currentBackup = '';
+let backupSaved = false;
+const instrSeen = { pin:false, pattern:false, touch:false };
+
+/* --- Init --- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  attach();
+  if (!skipRestore) {
+  restoreDraft();
+  restoreGesture();
+}
+  updateSummary();
+  document.querySelectorAll('.card').forEach(c=>c.classList.add('glow'));
+  showHidePin.textContent = 'Show';
+  pinField1.type = pinField2.type = 'password';
+});
+
+/* ==========================================================================
+   Attach handlers
+   ========================================================================== */
+function attach(){
+  [optPin,optPattern,optTouch].forEach(el=>el.addEventListener('click', ()=> toggle(el)));
+  [pinField1,pinField2].forEach(inp=> inp.addEventListener('input', ()=> { inp.value = inp.value.replace(/\D/g,'').slice(0,6); saveDraftDebounced(); updateSummary(); }));
+  showHidePin.addEventListener('click', ()=> {
+    const isPwd = pinField1.type === 'password';
+    pinField1.type = pinField2.type = isPwd ? 'text' : 'password';
+    showHidePin.textContent = isPwd ? 'Hide' : 'Show';
+  });
+  pinClear.addEventListener('click', ()=> { pinField1.value=''; pinField2.value=''; saveDraftDebounced(); updateSummary(); showToast('PIN cleared'); });
+
+  editGesture.addEventListener('click', ()=> showInstructionOnce('Gesture Editor','You will draw your gesture on a large editor. Use lifts to separate strokes. Click Got it to open the editor.','gesture'));
+  patternReplayInline.addEventListener('click', ()=> inlinePatternReplay());
+
+  startTouch.addEventListener('click', ()=> { capturing=true; touchPoints=[]; touchCount.innerText='Touches captured: 0 / 4'; alert('⚡ Touch capture started — tap anywhere 4 times ⚡'); showToast('Touch capture started — tap anywhere (avoid controls)'); });
+  clearTouch.addEventListener('click', ()=> { capturing=false; touchPoints=[]; touchCount.innerText='Touches captured: 0 / 4'; saveDraftDebounced(); updateSummary(); showToast('Touches cleared'); });
+  replayTouch.addEventListener('click', ()=> { if(!touchPoints.length) return alert('No touches to replay'); replayTouchFullScreen(true); });
+
+  instructionBtn.addEventListener('click', ()=> showInstruction('Help','Register at least two factors. Example combos: PIN + Gesture or PIN + Touch.'));
+
+  sealBtn.addEventListener('click', ()=> {
+    const cnt = [pinChk.checked, patternChk.checked, touchChk.checked].filter(Boolean).length;
+    if(cnt < 2){ alert('Please select at least two factors before sealing.'); return; }
+    preWarningModal.style.display = 'flex';
+  });
+  preWarnCancel.addEventListener('click', ()=> preWarningModal.style.display='none');
+  preWarnOk.addEventListener('click', ()=> { preWarningModal.style.display='none'; confirmModal.style.display='flex'; confirmProceed.disabled = true; });
+
+  [ack1,ack2,ack3].forEach(ch => ch.addEventListener('change', ()=> { confirmProceed.disabled = !(ack1.checked && ack2.checked && ack3.checked); }));
+  confirmBack.addEventListener('click', ()=> confirmModal.style.display='none');
+  confirmProceed.addEventListener('click', ()=> { confirmModal.style.display='none'; openFinalReview(); });
+
+  confirmCancel.addEventListener('click', ()=> confirmModal.style.display='none');
+
+  instrCloseBtn.addEventListener('click', ()=> instrModal.style.display='none');
+  instrGotBtn.addEventListener('click', ()=> {
+    const goto = instrGotBtn.dataset.goto || '';
+    instrModal.style.display='none';
+    if(goto === 'gesture'){ saveDraft(); window.location.href='gesture.html'; }
+  });
+
+  reviewClose.addEventListener('click', ()=> reviewModal.style.display='none');
+  toggleReviewPin.addEventListener('click', ()=> {
+    if(reviewPinMask.dataset.raw){
+      if(toggleReviewPin.textContent === 'Show'){ reviewPinMask.textContent = reviewPinMask.dataset.raw; toggleReviewPin.textContent='Hide'; }
+      else { reviewPinMask.textContent = '••••••'; toggleReviewPin.textContent='Show'; }
+    }
+  });
+  confirmRemember.addEventListener('change', ()=> toBackupBtn.disabled = !confirmRemember.checked);
+  replayAgainBtn.addEventListener('click', ()=> playReviewReplays());
+  toBackupBtn.addEventListener('click', ()=> { reviewModal.style.display='none'; openBackupModal(); });
+
+  copyBackup.addEventListener('click', async ()=> {
+    try{ await navigator.clipboard.writeText(currentBackup); backupSaved = true; finishBackup.disabled=false; showToast('Backup copied'); }
+    catch(e){ alert('Copy failed. Copy manually: ' + currentBackup); }
+  });
+downloadBackup.addEventListener('click', () => {
+  // Make sure you get the text as seen in the modal
+  const code = backupCode.textContent.trim();
+  if (!code) {
+    alert("No backup code available!");
+    return;
+  }
+  const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "cybertwin-backup.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  backupSaved = true;
+  finishBackup.disabled = false;
+  showToast("Backup downloaded");
+});
+
+
+  finishBackup.addEventListener('click', ()=> {
+    if(!backupSaved){ alert('You haven\'t copied or downloaded the backup. Please do so to proceed.'); return; }
+    // keep modal open and show success toast; do not auto-close
+    showToast('Backup code secured ✅');
+    finishBackup.disabled = false;
+  });
+
+  gestureClear.addEventListener('click', ()=> { clearGestureCanvas(); });
+  gestureReplay.addEventListener('click', ()=> { if(gestureStrokes && gestureStrokes.length) playGesturePreview(gestureStrokes); else alert('No gesture saved. Draw something first.'); });
+  gestureSave.addEventListener('click', ()=> { saveGestureAndReturn(); });
+
+  window.addEventListener('pointerdown', (e)=>{
+    if(!capturing) return;
+    if(e.target.closest('button,input,select,textarea,.modal,.gesture-editor')) return;
+    const cx = e.clientX, cy = e.clientY;
+    if(touchPoints.length < 4){
+      const nx = Math.round((cx / window.innerWidth)*1000)/1000;
+      const ny = Math.round((cy / window.innerHeight)*1000)/1000;
+      touchPoints.push([nx,ny]);
+      const orb = document.createElement('div'); orb.className='screen-orb';
+      orb.style.left = cx + 'px'; orb.style.top = cy + 'px';
+      orb.style.width='36px'; orb.style.height='36px'; orb.style.background='radial-gradient(circle,#7ee6ff 0%,#9d82ff 70%)';
+      orb.style.boxShadow='0 0 40px rgba(157,130,255,0.95)'; orb.style.opacity='1';
+      document.body.appendChild(orb);
+      setTimeout(()=> { orb.style.transition='opacity 1s ease, transform 1s ease'; orb.style.opacity='0'; orb.style.transform='translate(-50%,-50%) scale(1.5)'; }, 260);
+      setTimeout(()=> orb.remove(), 1200);
+    }
+    touchCount.innerText = `Touches captured: ${touchPoints.length} / 4`;
+    saveDraftDebounced(); updateSummary();
+    if(touchPoints.length === 4){ capturing=false; setTimeout(()=> alert('Touch capture complete. Use Replay to review.'), 220); }
+  });
+
+  window.addEventListener('keydown', (e)=> { if(e.key==='Escape'){ document.querySelectorAll('.modal-backdrop').forEach(m=> m.style.display='none'); gestureEditor.style.display='none'; }});
+}
+
+/* ==========================================================================
+   Toggle & per-factor instruction
+   ========================================================================== */
+function showInstruction(title, text){
+  instrTitle.textContent = title; instrBody.textContent = text; instrGotBtn.dataset.goto = '';
+  instrModal.style.display = 'flex';
+}
+function showInstructionOnce(title, text, goto=''){
+  const key = goto === 'gesture' ? 'pattern' : (goto === 'touch' ? 'touch' : 'pin');
+  if(instrSeen[key]){ instrTitle.textContent = title; instrBody.textContent = text; instrGotBtn.dataset.goto = goto || ''; instrModal.style.display = 'flex'; return; }
+  instrSeen[key] = true;
+  instrTitle.textContent = title; instrBody.textContent = text; instrGotBtn.dataset.goto = goto || ''; instrModal.style.display = 'flex';
+}
+
+function toggle(el) {
+  const chk = el.querySelector('input');
+  chk.checked = !chk.checked;
+  el.classList.toggle('selected', chk.checked);
+
+  if (chk === pinChk && chk.checked) {
+    showInstructionOnce('PIN — Quick Tip', 'Choose a 6-digit PIN that you can remember but is not trivial. Keep it private.');
+  }
+
+  if (chk === patternChk && chk.checked) {
+    showInstructionOnce('Gesture — Quick Tip', 'Draw a unique gesture. Lifts create separate strokes. Click Got it to open the editor.', 'gesture');
+  }
+
+  if (chk === touchChk && chk.checked) {
+    showInstructionOnce('Touch — Quick Tip', 'You will tap 4 spots on the visible screen. Try to pick memorable locations.');
+  }
+
+  renderSections();
+  saveDraftDebounced();
+  updateSummary();
+}
+
+/* ==========================================================================
+   Render visible sections
+   ========================================================================== */
+function renderSections(){
+  cardPin.style.display = pinChk.checked ? 'block' : 'none';
+  cardPattern.style.display = patternChk.checked ? 'block' : 'none';
+  cardTouch.style.display = touchChk.checked ? 'block' : 'none';
+  patternReplayInline.style.display = gestureSaved ? 'inline-flex' : 'none';
+}
+
+/* ==========================================================================
+   Update summary (only factors fully registered appear)
+   ========================================================================== */
+function updateSummary(){
+  const reg = [];
+  const pinOK = pinChk.checked && pinField1.value.length===6 && pinField1.value === pinField2.value;
+  if(pinOK) reg.push('PIN');
+  if(patternChk.checked && gestureSaved) reg.push('Gesture');
+  if(touchChk.checked && touchPoints.length === 4) reg.push('Touch');
+
+  summaryText.innerText = reg.length ? 'Registered: ' + reg.join(' • ') : 'No factors registered yet.';
+  summaryList.innerHTML = '';
+  reg.forEach(n => { const d=document.createElement('div'); d.className='pill'; d.textContent=n; summaryList.appendChild(d); });
+
+  pinIncomplete.style.display = pinChk.checked && !(pinField1.value.length===6 && pinField1.value===pinField2.value) ? 'block' : 'none';
+  if(pinIncomplete.style.display==='block') pinIncomplete.textContent='⚠ Enter & confirm a valid 6-digit PIN.';
+  patternIncomplete.style.display = patternChk.checked && !gestureSaved ? 'block' : 'none';
+  if(patternIncomplete.style.display==='block') patternIncomplete.textContent='⚠ Please record a gesture first (Edit).';
+  touchIncomplete.style.display = touchChk.checked && touchPoints.length !== 4 ? 'block' : 'none';
+  if(touchIncomplete.style.display==='block') touchIncomplete.textContent='⚠ Capture 4 touches to complete this factor.';
+
+  sealBtn.disabled = !([ (pinChk.checked && pinField1.value.length===6 && pinField1.value===pinField2.value), (patternChk.checked && gestureSaved), (touchChk.checked && touchPoints.length===4) ].filter(Boolean).length >= 2);
+}
+
+/* ==========================================================================
+   Draft save / restore
+   ========================================================================== */
+function saveDraft(){
+  const draft = { pin1:pinField1.value, pin2:pinField2.value, pinSel:pinChk.checked, patSel:patternChk.checked, touchSel:touchChk.checked, touchPoints, time:Date.now() };
+  try{ if(gestureStrokes && gestureStrokes.length) draft.gesture = gestureStrokes; }catch(e){}
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  showToast('Draft saved',900);
+}
+let sd=null; function saveDraftDebounced(){ if(sd) clearTimeout(sd); sd = setTimeout(saveDraft, 800); }
+setInterval(saveDraft, 30000);
+
+function restoreDraft(){
+  try{
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if(!d) return;
+    if(d.pin1) pinField1.value = d.pin1; if(d.pin2) pinField2.value = d.pin2;
+    if(d.pinSel){ pinChk.checked=true; optPin.classList.add('selected'); }
+    if(d.patSel){ patternChk.checked=true; optPattern.classList.add('selected'); }
+    if(d.touchSel){ touchChk.checked=true; optTouch.classList.add('selected'); }
+    touchPoints = d.touchPoints || []; touchCount.innerText = `Touches captured: ${touchPoints.length} / 4`;
+    renderSections(); updateSummary();
+  }catch(e){ console.warn('restore failed', e); }
+}
+
+/* ==========================================================================
+   Gesture restore / external signal
+   ========================================================================== */
+function restoreGesture(){
+  try{
+    const g = JSON.parse(localStorage.getItem('gesturePathNormalized') || 'null');
+    if(g && g.length){ gestureSaved = true; gestureStrokes = g; previewGesture = g; patternPreview.textContent = 'Gesture saved — preview available'; patternReplayInline.style.display='inline-flex'; }
+  }catch(e){}
+}
+
+/* ==========================================================================
+   Gesture editor (inline full-screen editor)
+   - strokes: array of strokes; stroke = array of points [xNorm, yNorm]
+   ========================================================================== */
+let drawing = false;
+let currentStroke = null;
+
+function openGestureEditor(){
+  gestureEditor.style.display = 'flex';
+  prepareGestureCanvas();
+  if(gestureStrokes && gestureStrokes.length){ drawGestureStatic(gestureStrokes); }
+}
+
+function prepareGestureCanvas(){
+  const c = gestureCanvas;
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width * devicePixelRatio;
+  c.height = rect.height * devicePixelRatio;
+  c.style.width = rect.width + 'px';
+  c.style.height = rect.height + 'px';
+  const ctx = c.getContext('2d');
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.clearRect(0,0,rect.width,rect.height);
+}
+
+function clearGestureCanvas(){
+  gestureStrokes = []; currentStroke = null;
+  const c = gestureCanvas; const rect = c.getBoundingClientRect();
+  const ctx = c.getContext('2d'); ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); ctx.clearRect(0,0,rect.width,rect.height);
+}
+
+function drawGestureStatic(strokes){
+  const c = gestureCanvas; const rect = c.getBoundingClientRect();
+  c.width = rect.width * devicePixelRatio; c.height = rect.height * devicePixelRatio;
+  c.style.width = rect.width + 'px'; c.style.height = rect.height + 'px';
+  const ctx = c.getContext('2d'); ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.clearRect(0,0,rect.width,rect.height);
+  ctx.lineWidth = 10; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.strokeStyle = 'rgba(157,130,255,0.9)';
+  strokes.forEach(stroke => {
+    if(!stroke.length) return;
+    ctx.beginPath(); ctx.moveTo(stroke[0][0]*rect.width, stroke[0][1]*rect.height);
+    for(let i=1;i<stroke.length;i++){
+      const mx = (stroke[i-1][0]*rect.width + stroke[i][0]*rect.width)/2;
+      const my = (stroke[i-1][1]*rect.height + stroke[i][1]*rect.height)/2;
+      ctx.quadraticCurveTo(stroke[i-1][0]*rect.width, stroke[i-1][1]*rect.height, mx, my);
+    }
+    ctx.stroke();
+  });
+}
+
+/* Pointer drawing on gesture canvas */
+gestureCanvas.addEventListener('pointerdown', (e)=>{
+  e.preventDefault();
+  gestureCanvas.setPointerCapture(e.pointerId);
+  drawing = true;
+  currentStroke = [];
+  const r = gestureCanvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  currentStroke.push([ Math.max(0,Math.min(1,x)), Math.max(0,Math.min(1,y)) ]);
+  const ctx = gestureCanvas.getContext('2d');
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.lineWidth = 12; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(e.clientX - r.left, e.clientY - r.top, 6, 0, Math.PI*2); ctx.fillStyle = 'rgba(157,130,255,0.95)'; ctx.fill();
+});
+
+gestureCanvas.addEventListener('pointermove', (e)=>{
+  if(!drawing) return;
+  const r = gestureCanvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  currentStroke.push([ Math.max(0,Math.min(1,x)), Math.max(0,Math.min(1,y)) ]);
+  drawGestureStatic(gestureStrokes.concat([currentStroke]));
+});
+
+gestureCanvas.addEventListener('pointerup', (e)=>{
+  if(!drawing) return;
+  drawing = false;
+  if(currentStroke && currentStroke.length) gestureStrokes.push(currentStroke);
+  currentStroke = null;
+  drawGestureStatic(gestureStrokes);
+});
+
+gestureCanvas.addEventListener('pointercancel', ()=>{ drawing=false; currentStroke=null; });
+
+/* Replay preview for gesture inside editor (smooth brush) */
+function playGesturePreview(strokes, doneCb){
+  const c = gestureCanvas; const rect = c.getBoundingClientRect();
+  c.width = rect.width * devicePixelRatio; c.height = rect.height * devicePixelRatio;
+  const ctx = c.getContext('2d'); ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.clearRect(0,0,rect.width,rect.height);
+  if(!strokes || !strokes.length){ if(doneCb) setTimeout(doneCb,200); return; }
+
+  ctx.beginPath();
+  strokes.forEach(stroke=>{
+    if(!stroke.length) return;
+    ctx.moveTo(stroke[0][0]*rect.width, stroke[0][1]*rect.height);
+    for(let i=1;i<stroke.length;i++){
+      const mx = (stroke[i-1][0]*rect.width + stroke[i][0]*rect.width)/2;
+      const my = (stroke[i-1][1]*rect.height + stroke[i][1]*rect.height)/2;
+      ctx.quadraticCurveTo(stroke[i-1][0]*rect.width, stroke[i-1][1]*rect.height, mx, my);
+    }
+  });
+  ctx.strokeStyle = 'rgba(255,255,255,0.02)'; ctx.lineWidth = 12; ctx.stroke();
+
+  let sIndex = 0;
+  function playNextStroke(){
+    if(sIndex >= strokes.length){ if(doneCb) setTimeout(doneCb,300); return; }
+    const stroke = strokes[sIndex];
+    let total = 0; const pts = stroke.map(p=>({x:p[0]*rect.width, y:p[1]*rect.height}));
+    for(let i=1;i<pts.length;i++) total += Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
+    const duration = Math.max(700, Math.min(2000, Math.floor(total*1.6)));
+    const start = performance.now();
+
+    function step(now){
+      const t = Math.min(1, (now-start)/duration);
+      ctx.lineWidth = 14; ctx.lineJoin='round'; ctx.lineCap='round';
+      ctx.clearRect(0,0,rect.width,rect.height);
+      ctx.beginPath();
+      strokes.forEach((st, idx)=>{
+        if(!st.length) return;
+        ctx.moveTo(st[0][0]*rect.width, st[0][1]*rect.height);
+        for(let i=1;i<st.length;i++){
+          const mx=(st[i-1][0]*rect.width + st[i][0]*rect.width)/2;
+          const my=(st[i-1][1]*rect.height + st[i][1]*rect.height)/2;
+          ctx.quadraticCurveTo(st[i-1][0]*rect.width, st[i-1][1]*rect.height, mx, my);
+        }
+      });
+      ctx.strokeStyle = 'rgba(255,255,255,0.02)'; ctx.lineWidth = 12; ctx.stroke();
+
+      for(let si=0; si<sIndex; si++){
+        const st = strokes[si];
+        if(!st.length) continue;
+        ctx.beginPath(); ctx.moveTo(st[0][0]*rect.width, st[0][1]*rect.height);
+        for(let i=1;i<st.length;i++){
+          const mx=(st[i-1][0]*rect.width + st[i][0]*rect.width)/2;
+          const my=(st[i-1][1]*rect.height + st[i][1]*rect.height)/2;
+          ctx.quadraticCurveTo(st[i-1][0]*rect.width, st[i-1][1]*rect.height, mx, my);
+        }
+        ctx.strokeStyle = 'rgba(157,130,255,0.7)'; ctx.lineWidth = 14; ctx.stroke();
+      }
+
+      const travelled = t * total;
+      let acc = 0;
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      let ix = pts[pts.length-1].x, iy = pts[pts.length-1].y;
+      for(let i=1;i<pts.length;i++){
+        const seg = Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
+        if(acc + seg < travelled){
+          const mx = (pts[i-1].x + pts[i].x)/2;
+          const my = (pts[i-1].y + pts[i].y)/2;
+          ctx.quadraticCurveTo(pts[i-1].x, pts[i-1].y, mx, my);
+          acc += seg;
+        } else {
+          const remain = travelled - acc;
+          const frac = Math.max(0, Math.min(1, remain / (seg||1)));
+          ix = pts[i-1].x + (pts[i].x - pts[i-1].x) * frac;
+          iy = pts[i-1].y + (pts[i].y - pts[i-1].y) * frac;
+          const mx=(pts[i-1].x+ix)/2, my=(pts[i-1].y+iy)/2;
+          ctx.quadraticCurveTo(pts[i-1].x, pts[i-1].y, mx, my);
+          break;
+        }
+      }
+      // cyan->violet gradient stroke for head
+      const gradStroke = ctx.createLinearGradient(0,0,rect.width,0);
+      gradStroke.addColorStop(0,'#7EE6FF'); gradStroke.addColorStop(1,'#9D82FF');
+      ctx.strokeStyle = gradStroke; ctx.lineWidth = 14; ctx.stroke();
+
+      const headGrad = ctx.createRadialGradient(ix,iy,0,ix,iy,40);
+      headGrad.addColorStop(0,'rgba(126,230,255,0.95)'); headGrad.addColorStop(1,'rgba(157,130,255,0)');
+      ctx.fillStyle = headGrad; ctx.beginPath(); ctx.arc(ix,iy,16,0,Math.PI*2); ctx.fill();
+
+      if(t < 1) requestAnimationFrame(step);
+      else { sIndex++; setTimeout(()=>playNextStroke(), 160); }
+    }
+    requestAnimationFrame(step);
+  }
+  playNextStroke();
+}
+
+/* Save gesture into localStorage and update UI */
+function saveGestureAndReturn(){
+  if(!gestureStrokes || !gestureStrokes.length) return alert('Draw a gesture before saving.');
+  localStorage.setItem('gesturePathNormalized', JSON.stringify(gestureStrokes));
+  gestureSaved = true; previewGesture = gestureStrokes;
+  patternPreview.textContent = 'Gesture saved — preview available';
+  patternReplayInline.style.display='inline-flex';
+  gestureEditor.style.display='none';
+  saveDraft();
+  updateSummary();
+  showToast('Gesture saved (demo)');
+}
+
+/* inline replay: create temporary canvas and use playGestureOnCanvas with that element */
+async function inlinePatternReplay(){
+  const saved = JSON.parse(localStorage.getItem('gesturePathNormalized') || 'null');
+  if(!saved || !saved.length){
+    alert('No gesture saved. Please create one first.');
+    return;
+  }
+
+  // Format strokes (some browsers store one-level arrays)
+  const strokes = Array.isArray(saved[0][0]) ? saved : [saved];
+
+  // Create fullscreen dark overlay
+  const overlay = document.createElement('div');
+  overlay.style.position = 'fixed';
+  overlay.style.inset = '0';
+  overlay.style.zIndex = '9999';
+  overlay.style.background = 'rgba(0,0,0,0.85)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.transition = 'opacity 0.6s ease';
+  overlay.style.opacity = '0';
+  document.body.appendChild(overlay);
+  setTimeout(()=>overlay.style.opacity='1',50);
+
+  // Canvas
+  const canvas = document.createElement('canvas');
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  overlay.appendChild(canvas);
+  document.body.style.overflow = 'hidden';
+  document.body.offsetHeight; // force reflow
+
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3.5;
+
+  // Create cyan→violet gradient
+  const grad = ctx.createLinearGradient(0,0,rect.width,0);
+  grad.addColorStop(0,'#5af3f9');
+  grad.addColorStop(1,'#a955f7');
+  ctx.strokeStyle = grad;
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = '#5af3f9';
+
+  // Reconstruct path
+  // Animate/draw every stroke
+await playGestureOnCanvas(strokes, () => {
+  setTimeout(() => {
+    overlay.remove();
+    document.body.style.overflow = '';
+  }, 2000); // The overlay exits after 2 seconds
+}, canvas);
+
+}
+
+
+
+/* ==========================================================================
+   Touch replay overlay (visible, no dim)
+   ========================================================================== */
+function replayTouchFullScreen(slower=false){
+  if(!touchPoints || !touchPoints.length) return alert('No touches recorded');
+
+  replayOverlay.style.display = 'block';
+  const base = slower ? 900 : 500; // delay between taps
+  const vw = window.innerWidth, vh = window.innerHeight;
+
+  // clear previous
+  replayOrbsContainer.innerHTML = '';
+
+  touchPoints.forEach(([nx, ny], i) => {
+    setTimeout(() => {
+      const px = Math.round(nx * vw), py = Math.round(ny * vh);
+      const orb = document.createElement('div');
+      orb.className = 'screen-orb';
+      orb.style.left = px + 'px';
+      orb.style.top = py + 'px';
+      orb.style.width = '48px';
+      orb.style.height = '48px';
+      orb.style.background = 'radial-gradient(circle at 30% 30%, #9d82ff 0%, #7ee6ff 70%)';
+      orb.style.boxShadow = '0 0 50px rgba(157,130,255,0.9)';
+      orb.style.opacity = '1';
+      replayOrbsContainer.appendChild(orb);
+
+      // single smooth pulse
+      orb.animate([
+        { transform: 'translate(-50%,-50%) scale(0.7)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.3 },
+        { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }
+      ], { duration: 1000, easing: 'ease-in-out', fill: 'forwards' });
+
+      setTimeout(() => orb.remove(), 1000);
+    }, i * base);
+  });
+
+  const total = touchPoints.length * base + 800;
+  setTimeout(() => { replayOverlay.style.display = 'none'; replayOrbsContainer.innerHTML = ''; }, total);
+}
+
+
+/* ==========================================================================
+   Gesture brush-style playback on the final review canvas
+   - Accepts array of strokes (array of array of [x,y] normalized)
+   - Accepts optional canvas element as third argument
+   ========================================================================== */
+   console.log("Gesture Data:", JSON.parse(localStorage.getItem('gesturePathNormalized')));
+
+async function playGestureOnCanvas(strokes, doneCb, canvasEl) {
+  const c = canvasEl || document.getElementById('reviewCanvas');
+  if (!c) return console.warn("No canvas found for gesture replay.");
+
+  const ctx = c.getContext('2d');
+  const rect = c.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  c.width = rect.width * dpr;
+  c.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  // Load from localStorage if not passed
+  if (!strokes) {
+    try {
+      strokes = JSON.parse(localStorage.getItem("gesturePathNormalized")) || [];
+    } catch {
+      strokes = [];
+    }
+  }
+
+  if (!strokes.length) {
+    if (doneCb) setTimeout(doneCb, 300);
+    return;
+  }
+
+  // Set style (matches gesture.html)
+  const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+  grad.addColorStop(0, "rgba(90,243,249,0.95)");
+  grad.addColorStop(1, "rgba(169,85,247,0.95)");
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = "rgba(90,243,249,0.6)";
+  ctx.lineWidth = 5;
+
+  // --- ✅ Loop through each stroke (handles signature breaks) ---
+  for (let s = 0; s < strokes.length; s++) {
+    const stroke = strokes[s];
+    if (!stroke || !stroke.length) continue;
+
+    // Convert normalized points to actual pixels
+    const pts = stroke.map(p => ({
+      x: p[0] * rect.width,
+      y: p[1] * rect.height
+    }));
+
+    ctx.beginPath();
+    ctx.strokeStyle = grad;
+    ctx.moveTo(pts[0].x, pts[0].y);
+
+    // Smooth replay
+    for (let i = 1; i < pts.length - 1; i++) {
+      const midX = (pts[i].x + pts[i + 1].x) / 2;
+      const midY = (pts[i].y + pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+      ctx.stroke();
+      await new Promise(r => setTimeout(r, 16)); // 👈 smooth replay speed
+    }
+
+    ctx.closePath();
+    await new Promise(r => setTimeout(r, 180)); // small pause between strokes
+  }
+
+  if (doneCb) setTimeout(doneCb, 250);
+}
+
+
+
+/* ==========================================================================
+   Finalize & prepare backup (hashes stored, backup code displayed)
+   ========================================================================== */
+async function finalizeAndPrepareBackup(){
+  const sel = [];
+  if(pinChk.checked) sel.push('pin');
+  if(patternChk.checked) sel.push('pattern');
+  if(touchChk.checked) sel.push('touch');
+  const user = { sealedAt:Date.now(), factors:{} };
+
+  if(sel.includes('pin')){
+    const p = pinField1.value.trim();
+    if(p.length !== 6 || p !== pinField2.value.trim()){ alert('PIN invalid or mismatch.'); return null; }
+    const salt = randSalt(12); const h = await sha256Hex(salt + '::' + p);
+    user.factors.pin = { salt, hash: h };
+    localStorage.setItem("pinHash", h);
+
+  }
+  if(sel.includes('pattern')){
+    const g = JSON.parse(localStorage.getItem('gesturePathNormalized') || 'null');
+    if(!g || !g.length){ alert('Please draw and save a gesture before sealing.'); return null; }
+    const sampled = g.map(st => st.map(p=>p.join(',')).join(';')).join('|');
+    const salt = randSalt(12); const h = await sha256Hex(salt + '::' + sampled);
+    user.factors.pattern = { salt, hash: h };
+    localStorage.setItem("gesturePathNormalized", JSON.stringify(g));
+
+  }
+  if(sel.includes('touch')){
+    if(!touchPoints || touchPoints.length !== 4){ alert('Please capture 4 touches before sealing.'); return null; }
+    const normalized = touchPoints.map(p=>p.join(',')).join('|');
+    const salt = randSalt(12); const h = await sha256Hex(salt + '::' + normalized);
+    user.factors.touch = { salt, hash: h };
+    localStorage.setItem("touchPoints", JSON.stringify(touchPoints));
+
+  }
+
+  const backup = "CYBERTWIN-" + Math.random().toString(36).substring(2,6).toUpperCase() + "-" + Math.random().toString(36).substring(2,6).toUpperCase();
+user.backupHash = await sha256Hex(backup.trim().toUpperCase());
+localStorage.setItem(FACTORS_KEY, JSON.stringify(user));
+
+// ✅ Mark this user as the last registered one (so next signup resets clean)
+const currentUser = localStorage.getItem("currentSignupUser");
+if (currentUser) localStorage.setItem("lastRegisteredUser", currentUser);
+
+currentBackup = backup;
+localStorage.setItem("backupHash", user.backupHash);
+localStorage.setItem("backupCode", backup.trim().toUpperCase());
+
+return { ok:true };
+if (currentUser) localStorage.setItem("lastRegisteredUser", currentUser);
+
+}
+
+/* ==========================================================================
+   Final Review sequence (PIN -> Gesture -> Touch)
+   ========================================================================== */
+function openFinalReview(){
+  const raw = pinField1.value ? pinField1.value.trim() : '';
+  reviewPinMask.dataset.raw = raw; reviewPinMask.textContent = raw ? '••••••' : 'Not set';
+  previewGesture = JSON.parse(localStorage.getItem('gesturePathNormalized') || 'null') || null;
+
+  const c = $('reviewCanvas'); const rect = c.getBoundingClientRect();
+  c.width = rect.width * devicePixelRatio; c.height = rect.height * devicePixelRatio;
+  c.style.width = rect.width + 'px'; c.style.height = rect.height + 'px';
+  const ctx = c.getContext('2d'); ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); ctx.clearRect(0,0,rect.width,rect.height);
+
+  reviewModal.style.display = 'flex';
+
+  setTimeout(()=>{
+    setTimeout(()=>{
+      if(previewGesture && previewGesture.length){
+        playGestureOnCanvas(previewGesture, ()=>{
+          // wait 2 seconds after gesture finishes, then replay touches
+          setTimeout(()=>{ replayTouchFullScreen(true); const touchTotal = (touchPoints.length || 0) * 1000 + 900; setTimeout(()=>{ replayAgainBtn.style.display='inline-flex'; }, touchTotal + 200); }, 2000);
+        });
+      } else {
+        // no gesture -> just play touch then show replay button
+        replayTouchFullScreen(true);
+        const touchTotal = (touchPoints.length || 0) * 1000 + 900;
+        setTimeout(()=>{ replayAgainBtn.style.display='inline-flex'; }, touchTotal + 200);
+      }
+    }, 800);
+  }, 300);
+
+  setTimeout(async ()=>{
+  // STEP 1: Play gesture first
+  const savedGesture = JSON.parse(localStorage.getItem('gesturePathNormalized') || 'null');
+  const canvas = document.getElementById('reviewGestureCanvas');
+  if(savedGesture && savedGesture.length){
+    const strokes = Array.isArray(savedGesture[0][0]) ? savedGesture : [savedGesture];
+    await playGestureOnCanvasSmooth(strokes, canvas);
+  }
+
+  // STEP 2: After 2s delay → play touch replay
+  setTimeout(()=>{
+    replayTouchFullScreen(true); // true = slower for final review
+    // STEP 3: Show replay button
+    setTimeout(()=>{
+      const replayBtn = document.getElementById('replayReviewBtn');
+      replayBtn.style.display = 'inline-flex';
+      replayBtn.onclick = ()=> {
+        openFinalReview(); // re-run full sequence
+      };
+    }, 1500);
+  }, 2000);
+}, 800);
+
+}
+
+async function playGestureOnCanvasSmooth(strokes, canvas){
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  ctx.lineWidth=3.5;
+
+  const grad = ctx.createLinearGradient(0,0,rect.width,0);
+  grad.addColorStop(0,'#5af3f9');
+  grad.addColorStop(1,'#a955f7');
+  ctx.strokeStyle=grad;
+  ctx.shadowBlur=20;
+  ctx.shadowColor='#5af3f9';
+
+ await playGestureOnCanvas(strokes, () => {
+  setTimeout(() => {
+    overlay.remove();
+    document.body.style.overflow = '';
+  }, 2000); // The overlay exits after 2 seconds
+}, canvas);
+
+}
+/* Replay of review sequence triggered by user */
+function playReviewReplays(){
+  replayAgainBtn.style.display = 'none';
+  const c = $('reviewCanvas'); const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+  if(previewGesture && previewGesture.length){
+    playGestureOnCanvas(previewGesture, ()=> { setTimeout(()=>{ replayTouchFullScreen(true); const touchTotal = (touchPoints.length || 0) * 1000 + 900; setTimeout(()=>{ replayAgainBtn.style.display='inline-flex'; }, touchTotal + 200); }, 2000); });
+  } else {
+    replayTouchFullScreen(true);
+    const touchTotal = (touchPoints.length || 0) * 1000 + 900;
+    setTimeout(()=>{ replayAgainBtn.style.display='inline-flex'; }, touchTotal + 200);
+  }
+}
+
+/* ==========================================================================
+   Backup modal opener
+   ========================================================================== */
+async function openBackupModal(){
+  const ok = await finalizeAndPrepareBackup();
+  if(!ok) return;
+  backupCode.textContent = currentBackup;
+  backupSaved = false;
+  finishBackup.disabled = true;
+  backupModal.style.display = 'flex';
+}
+
+/* ==========================================================================
+   Gesture save helper for external editors (kept for compatibility)
+   ========================================================================== */
+function signalGestureSavedExternal(){
+  restoreGesture();
+  saveDraft();
+  updateSummary();
+}
+window.signalGestureSavedExternal = signalGestureSavedExternal;
+
+finishBackup.onclick = () => {
+  const code = backupCode.textContent.trim();
+
+  // If user hasn’t copied or downloaded yet
+  if (!backupSaved) {
+    showToast('You must copy or download before finishing');
+    backupCode.style.boxShadow = '0 0 25px rgba(255,100,100,0.4)';
+    return;
+  }
+
+  // Success path — user copied/downloaded
+  showToast('Backup code secured ✅');
+  finishBackup.disabled = true;
+  backupCode.style.boxShadow = '0 0 25px rgba(157,130,255,0.25)';
+
+  // small delay for toast before redirect
+  setTimeout(() => {
+    console.log('Redirecting to home.html...');
+    window.location.href = 'home.html';
+  }, 1800);
+};
+localStorage.setItem("lastRegisteredUser", currentUser);
+
+
+
+/* ==========================================================================
+   Restore gesture on load
+   ========================================================================== */
+restoreGesture();
+/* ==========================================================================  
+   Backup modal open + code generation  
+   ========================================================================== */
+async function openBackupModal() {
+ backupModal.style.display = 'flex';
+
+// ✨ Generate unique 12-character alphanumeric backup code
+const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+let code = '';
+for (let i = 0; i < 12; i++) code += chars[Math.floor(Math.random() * chars.length)];
+
+// Optional formatting with hyphens for readability
+code = code.match(/.{1,4}/g).join('-');
+
+// Display immediately
+backupCode.textContent = code;
+
+// Save locally
+localStorage.setItem('backupCode', code);
+
+// Toast feedback
+showToast('Backup code generated ✅');
+
+}
+
+</script>
+</body>
+
+</html> 

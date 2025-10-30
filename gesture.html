@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Gesture Editor — CyberTwin (Friendly Dark)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1518;--card:#171c20;--muted:#dbe6ea;--accent:#7EE6D7;--accent-2:#A2B3FF;
+    --radius:12px;--soft-shadow:0 8px 24px rgba(5,10,12,0.6);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    background:linear-gradient(180deg,var(--bg),#0b1113 140%);
+    color:var(--muted);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px;
+  }
+  .panel{width:100%;max-width:1380px;background:linear-gradient(180deg,var(--card),rgba(255,255,255,0.01));
+    border-radius:var(--radius);padding:18px;box-shadow:var(--soft-shadow);
+    border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:12px;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .title{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;color:#071018;font-weight:700}
+  h1{font-size:16px;margin:0;color:var(--muted)}
+  .lead{margin:0;color:rgba(255,255,255,0.8);font-size:13px}
+  .canvas-wrap{display:flex;gap:16px;align-items:flex-start}
+  .editor{
+    flex:1; background:linear-gradient(180deg,#071017,#07121a);border-radius:10px;padding:12px;
+    border:1px solid rgba(255,255,255,0.03);
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  canvas{
+     width:100%;max-width:1240px;height:560px;border-radius:8px;
+    background:transparent;touch-action:none;cursor:crosshair;display:block;
+  }
+  .controls{display:flex;gap:10px;align-items:center}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);
+    padding:10px 14px;border-radius:8px;cursor:pointer;}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071018;border:none;
+    box-shadow:0 8px 20px rgba(0,0,0,0.06)}
+  .btn:active{transform:translateY(1px)}
+  .side{width:260px;min-width:220px;display:flex;flex-direction:column;gap:12px;}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.01));
+    padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  .hint{font-size:13px;color:rgba(255,255,255,0.75)}
+  .small{font-size:13px;color:rgba(255,255,255,0.75)}
+  .muted{color:rgba(255,255,255,0.72)}
+  .preview{
+    width:100%;height:140px;border-radius:8px;
+    background:linear-gradient(180deg,#081015,#0b1214);
+    border:1px solid rgba(255,255,255,0.03);
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  }
+  .preview .empty{color:rgba(255,255,255,0.2)}
+  .toast{position:fixed;bottom:20px;right:20px;background:rgba(126,230,215,0.08);
+    color:var(--accent);padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s}
+  .toast.show{opacity:1}
+  @media(max-width:980px){.canvas-wrap{flex-direction:column}.side{width:100%}canvas{height:320px}}
+</style>
+</head>
+<body>
+  <div class="panel">
+    <header>
+      <div class="title">
+        <div class="logo">CT</div>
+        <div>
+          <h1>Gesture Editor</h1>
+          <p class="lead">Draw a freehand gesture. Save when you're happy — it will be used to unlock actions.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" id="backBtn">Back</button>
+      </div>
+    </header>
+
+    <div class="canvas-wrap">
+      <div class="editor">
+        <canvas id="canvas"></canvas>
+        <div class="controls">
+          <button class="btn" id="clearBtn">Clear</button>
+          <button class="btn" id="replayBtn">Replay</button>
+          <button class="btn primary" id="saveBtn">Save & Return</button>
+        </div>
+        <div class="hint small muted">Tip: Draw smoothly. The editor normalizes the gesture so it works across devices.</div>
+      </div>
+
+      <aside class="side">
+        <div class="card">
+          <h4 style="margin:0 0 8px 0">How it works</h4>
+          <p class="hint">We record the pointer path, normalize coordinates relative to viewport, and store a compact sequence of points. During login the saved gesture is matched to attempt a recognition.</p>
+        </div>
+        <div class="card">
+          <h4 style="margin:0 0 8px 0">Preview</h4>
+          <div class="preview" id="previewBox"><div class="empty">No saved gesture yet</div></div>
+        </div>
+        <div class="card">
+  <h4 style="margin:0 0 8px 0">Controls</h4>
+  <p class="small muted" style="white-space:pre-line">
+Clear — erase canvas.
+Replay — watch the saved gesture animate.
+Save — normalize & store then return to setup.
+  </p>
+</div>
+
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Gesture saved</div>
+
+<script>
+(()=>{
+  const canvas=document.getElementById('canvas');
+  const ctx=canvas.getContext('2d');
+  let drawing=false;
+let rawPoints=[]; // array of strokes, each stroke is an array of points
+let currentStroke=[];
+
+  function resize(){
+    const rect=canvas.getBoundingClientRect();
+    canvas.width=rect.width*devicePixelRatio;
+    canvas.height=rect.height*devicePixelRatio;
+    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  }
+  window.addEventListener('resize',resize);resize();
+
+  function getPos(e){if(e.touches)e=e.touches[0];const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+
+  canvas.addEventListener('pointerdown',e=>{
+  drawing=true;
+  const p=getPos(e);
+  currentStroke=[p];
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!drawing) return;
+  const p = getPos(e);
+  currentStroke.push(p);
+
+  // Create gradient & style
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, 'rgba(90,243,249,0.95)');
+  grad.addColorStop(1, 'rgba(169,85,247,0.95)');
+  ctx.strokeStyle = grad;
+  ctx.shadowBlur = 35; // more subtle spread, elegant
+ctx.shadowColor = 'rgba(90,243,249,0.75)';
+ctx.lineWidth = 4.5; // a little thinner, line more visible inside the glow
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Smooth drawing using quadratic curve
+  if (currentStroke.length < 3) {
+    const p1 = currentStroke[0];
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  } else {
+    const lastTwo = currentStroke.slice(-3);
+    const [p1, p2, p3] = lastTwo;
+    const midX = (p2.x + p3.x) / 2;
+    const midY = (p2.y + p3.y) / 2;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.quadraticCurveTo(p2.x, p2.y, midX, midY);
+    ctx.stroke();
+  }
+});
+
+
+canvas.addEventListener('pointerup',()=>{
+  drawing=false;
+  ctx.closePath();
+  if(currentStroke.length>0) rawPoints.push(currentStroke);
+  currentStroke=[];
+});
+
+
+  document.getElementById('clearBtn').onclick=()=>{rawPoints=[];ctx.clearRect(0,0,canvas.width,canvas.height);};
+
+ async function replay(strokes) {
+  if (!strokes || !strokes.length) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, 'rgba(90,243,249,0.95)');
+  grad.addColorStop(1, 'rgba(169,85,247,0.95)');
+  ctx.strokeStyle = grad;
+  ctx.shadowBlur = 15; // much lighter glow — no bulky halo
+ctx.shadowColor = 'rgba(90,243,249,0.6)';
+ctx.lineWidth = 5; // slightly bolder to stay crisp
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  for (const stroke of strokes) {
+    if (stroke.length < 2) continue;
+    ctx.beginPath();
+    ctx.moveTo(stroke[0].x, stroke[0].y);
+    for (let i = 1; i < stroke.length - 1; i++) {
+      const midX = (stroke[i].x + stroke[i + 1].x) / 2;
+      const midY = (stroke[i].y + stroke[i + 1].y) / 2;
+      ctx.quadraticCurveTo(stroke[i].x, stroke[i].y, midX, midY);
+      ctx.stroke();
+      await new Promise(r => setTimeout(r, 12)); // slightly faster than before for smooth illusion
+    }
+    ctx.closePath();
+  }
+}
+
+
+  document.getElementById('replayBtn').onclick=()=>replay(rawPoints);
+
+ document.getElementById('saveBtn').onclick=()=>{
+  if(rawPoints.length<1)return alert("Draw a longer gesture");
+  const rect=canvas.getBoundingClientRect();
+  const normalized=rawPoints.map(stroke =>
+    stroke.map(p=>[+(p.x/rect.width).toFixed(3),+(p.y/rect.height).toFixed(3)])
+  );
+  localStorage.setItem('gesturePathNormalized',JSON.stringify(normalized));
+  showToast('Gesture saved — returning...');
+  setTimeout(()=>window.location.href='pattern.html',900);
+};
+
+
+  document.getElementById('backBtn').onclick=()=>window.location.href='pattern.html';
+
+  function showToast(t){
+    const toast=document.getElementById('toast');
+    toast.textContent=t;toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),1500);
+  }
+
+  // restore preview
+  const previewBox=document.getElementById('previewBox');
+  function showPreview(data){
+  previewBox.innerHTML = '';
+  const c = document.createElement('canvas');
+  c.width = previewBox.clientWidth * devicePixelRatio;
+  c.height = previewBox.clientHeight * devicePixelRatio;
+  c.style.width = '100%'; c.style.height = '100%';
+  const pctx = c.getContext('2d');
+  pctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+  if (!data || !data.length) {
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'No saved gesture';
+    previewBox.appendChild(e);
+    return;
+  }
+
+  pctx.strokeStyle = 'rgba(162,179,255,0.95)';
+  pctx.lineWidth = 2; pctx.lineJoin = 'round'; pctx.lineCap = 'round';
+
+  for (const stroke of data) {
+    if (!stroke.length) continue;
+    pctx.beginPath();
+    pctx.moveTo(stroke[0][0] * previewBox.clientWidth, stroke[0][1] * previewBox.clientHeight);
+    for (let i = 1; i < stroke.length; i++) {
+      pctx.lineTo(stroke[i][0] * previewBox.clientWidth, stroke[i][1] * previewBox.clientHeight);
+    }
+    pctx.stroke();
+    pctx.closePath();
+  }
+  previewBox.appendChild(c);
+}
+
+  const saved=JSON.parse(localStorage.getItem('gesturePathNormalized')||'null');
+  if(saved)showPreview(saved);
+})();
+</script>
+</body>
+</html>
